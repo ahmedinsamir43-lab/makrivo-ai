@@ -4,7 +4,7 @@ import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'ex
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Screen, Surface, Muted, Heading, PrimaryButton, EntryDateNote } from '../components/UI';
+import { Screen, Surface, Muted, Heading, PrimaryButton, EntryDateNote, RoundButton } from '../components/UI';
 import { useAppTheme } from '../theme/ThemeProvider';
 import { normalizeBarcode, type BarcodeKind } from '../domain/barcodes';
 import { scaleNutrition } from '../domain/nutrition';
@@ -140,9 +140,7 @@ export default function BarcodeScannerScreen() {
   return <Screen>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 17, paddingTop: 15, paddingBottom: 75 }}>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, alignSelf: 'flex-start' }}>
-          <Ionicons name="chevron-back" size={21} color={palette.muted} /><Text style={{ color: palette.muted }}>Zurück</Text>
-        </Pressable>
+        <RoundButton icon="chevron-back" label="Zurück" onPress={() => router.back()} />
         <View style={{ gap: 6 }}><Heading size={29}>Barcode scannen</Heading><EntryDateNote date={entryDateFromParam(params.date)} />
           <Muted>EAN-13, EAN-8, UPC-A und UPC-E. Nährwerte werden aus Open Food Facts abgerufen.</Muted></View>
 

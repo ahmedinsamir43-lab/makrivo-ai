@@ -5,7 +5,7 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Screen, Heading, Muted, Surface, EntryDateNote } from '../components/UI';
+import { Screen, Heading, Muted, Surface, EntryDateNote, RoundButton } from '../components/UI';
 import { MEALS } from '../domain/dashboard';
 import { entryDateFromParam } from '../domain/history';
 import type { Meal, Profile } from '../domain/types';
@@ -101,9 +101,7 @@ export default function PhotoAnalysisScreen() {
   return <Screen>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 17, paddingBottom: 65, gap: 17 }}>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" style={{ flexDirection: 'row', gap: 6, paddingVertical: 7, alignItems: 'center', alignSelf: 'flex-start' }}>
-          <Ionicons name="chevron-back" size={21} color={palette.muted} /><Text style={{ color: palette.muted, fontWeight: '600' }}>Zurück</Text>
-        </Pressable>
+        <RoundButton icon="chevron-back" label="Zurück" onPress={() => router.back()} />
         <View style={{ gap: 8 }}>
           <Text style={{ color: palette.primary, letterSpacing: 1.5, fontSize: 12, fontWeight: '800' }}>KI-ERNÄHRUNGSANALYSE</Text>
           <Heading size={30}>Mahlzeit fotografieren</Heading>
@@ -131,7 +129,7 @@ export default function PhotoAnalysisScreen() {
             style={{ minHeight: 53, backgroundColor: palette.surface2, borderRadius: 14, paddingHorizontal: 15, color: palette.text, borderWidth: 1, borderColor: palette.border }} />
           <Muted style={{ fontSize: 12 }}>Wird nur in diesem Bildschirm gehalten und nicht gespeichert. Bei „Analysieren“ wird das komprimierte Foto an deinen Proxy und Claude übertragen.</Muted>
           <Pressable disabled={!!busy} onPress={() => { void analyze(); }} accessibilityRole="button"
-            style={{ backgroundColor: palette.primary, padding: 17, borderRadius: 16, alignItems: 'center', opacity: busy ? 0.5 : 1 }}>
+            style={{ backgroundColor: palette.primary, padding: 17, borderRadius: 999, alignItems: 'center', opacity: busy ? 0.5 : 1 }}>
             <Text style={{ color: palette.onPrimary, fontWeight: '800', fontSize: 16 }}>Mit KI analysieren</Text>
           </Pressable>
         </Surface> : null}
@@ -178,7 +176,7 @@ export default function PhotoAnalysisScreen() {
             </Pressable>)}
           </View>
           <Pressable disabled={!!busy} onPress={confirm} accessibilityRole="button"
-            style={{ backgroundColor: palette.primary, minHeight: 56, justifyContent: 'center', alignItems: 'center', borderRadius: 17, opacity: busy ? 0.6 : 1 }}>
+            style={{ backgroundColor: palette.primary, minHeight: 56, justifyContent: 'center', alignItems: 'center', borderRadius: 999, opacity: busy ? 0.6 : 1 }}>
             <Text style={{ color: 'white', fontSize: 16, fontWeight: '800' }}>Geprüfte Lebensmittel übernehmen</Text>
           </Pressable>
         </> : null}

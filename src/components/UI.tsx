@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View, type ViewStyle, type StyleProp, type TextStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Circle } from 'react-native-svg';
 import { macroStatus } from '../domain/dashboard';
 import { localDateKey } from '../domain/nutrition';
 import { useAppTheme } from '../theme/ThemeProvider';
@@ -108,4 +109,38 @@ export function EntryDateNote({ date }: { date: string }) {
     <Ionicons name="time-outline" size={14} color={palette.primary} />
     <Text style={{ color: palette.primary, fontSize: 12, fontWeight: '600' }}>Nachtrag für {label}</Text>
   </View>;
+}
+
+/** Platz unter scrollbaren Inhalten, damit die schwebende Tab-Leiste nichts verdeckt. */
+export const TAB_BAR_SPACE = 120;
+
+/** Prozent-Ring wie in Vorlage 2: Anteil am Tagesziel, rot bei Überschreitung. */
+export function ProgressRing({ ratio, over = false, size = 74 }: { ratio: number; over?: boolean; size?: number }) {
+  const { palette } = useAppTheme();
+  const stroke = 6;
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const progress = Math.max(0, Math.min(1, Number.isFinite(ratio) ? ratio : 0));
+  const percent = Math.round((Number.isFinite(ratio) ? ratio : 0) * 100);
+  return <View accessible accessibilityRole="progressbar" accessibilityLabel={`${percent} Prozent des Tagesziels`}
+    style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+    <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
+      <Circle cx={size / 2} cy={size / 2} r={radius} stroke={palette.surface2} strokeWidth={stroke} fill="none" />
+      <Circle cx={size / 2} cy={size / 2} r={radius} stroke={over ? palette.danger : palette.primary} strokeWidth={stroke} fill="none"
+        strokeLinecap="round" strokeDasharray={`${circumference} ${circumference}`} strokeDashoffset={circumference * (1 - progress)} />
+    </Svg>
+    <Text style={{ color: over ? palette.danger : palette.text, fontSize: 16, fontWeight: '600' }}>{percent}%</Text>
+  </View>;
+}
+
+/** Runder Symbol-Knopf (Zurück, Blättern, Info) wie in Vorlage 2. */
+export function RoundButton({ icon, label, onPress, disabled = false }: {
+  icon: React.ComponentProps<typeof Ionicons>['name']; label: string; onPress: () => void; disabled?: boolean;
+}) {
+  const { palette } = useAppTheme();
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} hitSlop={6}
+    style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 999, backgroundColor: palette.surface, alignItems: 'center', justifyContent: 'center',
+      opacity: disabled ? 0.3 : pressed ? 0.7 : 1 })}>
+    <Ionicons name={icon} size={20} color={palette.text} />
+  </Pressable>;
 }

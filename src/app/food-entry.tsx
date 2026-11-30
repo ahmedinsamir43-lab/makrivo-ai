@@ -3,7 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Screen, Heading, Muted, PrimaryButton, Surface, EntryDateNote } from '../components/UI';
+import { Screen, Heading, Muted, PrimaryButton, Surface, EntryDateNote, RoundButton } from '../components/UI';
 import { MEALS } from '../domain/dashboard';
 import { manualNutritionPer100g, parseDecimal, validateManualFood, type ManualFoodDraft } from '../domain/manualEntry';
 import { scaleNutrition } from '../domain/nutrition';
@@ -106,11 +106,7 @@ export default function FoodEntryScreen() {
   return <Screen>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 20, paddingBottom: 54, gap: 19 }}>
-        <Pressable accessibilityRole="button" onPress={() => router.back()}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 7, alignSelf: 'flex-start', paddingVertical: 8 }}>
-          <Ionicons name="chevron-back" size={21} color={palette.muted} />
-          <Text style={{ color: palette.muted, fontWeight: '600' }}>Zurück</Text>
-        </Pressable>
+        <RoundButton icon="chevron-back" label="Zurück" onPress={() => router.back()} />
         <Heading size={29}>{food ? 'Portion hinzufügen' : 'Lebensmittel erfassen'}</Heading>
         <EntryDateNote date={entryDateFromParam(dateParam)} />
         <Muted>Trage Nährwerte pro 100 g ein. Deine Portion wird automatisch umgerechnet. Gespeichert wird erst nach Bestätigung.</Muted>
@@ -158,7 +154,7 @@ export default function FoodEntryScreen() {
           </Surface> : null}
           {error ? <Text accessibilityRole="alert" style={{ color: palette.danger, fontWeight: '600' }}>{error}</Text> : null}
           <Pressable accessibilityRole="button" disabled={saving} onPress={save}
-            style={{ minHeight: 56, borderRadius: 18, backgroundColor: palette.primary, alignItems: 'center', justifyContent: 'center', opacity: saving ? 0.6 : 1 }}>
+            style={{ minHeight: 56, borderRadius: 999, backgroundColor: palette.primary, alignItems: 'center', justifyContent: 'center', opacity: saving ? 0.6 : 1 }}>
             {saving ? <ActivityIndicator color={palette.onPrimary} /> : <Text style={{ color: palette.onPrimary, fontSize: 16, fontWeight: '800' }}>Bestätigen & hinzufügen</Text>}
           </Pressable>
           <Text style={{ color: palette.subtle, textAlign: 'center', fontSize: 12 }}>Dein Eintrag wird nur lokal in SQLite gespeichert.</Text>

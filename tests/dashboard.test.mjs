@@ -51,3 +51,15 @@ test('Planverfügbarkeit wird nur bei positivem Ziel angenommen', () => {
   assert.equal(planIsAvailable(null), false);
   assert.equal(planIsAvailable({ dailyTargetKcal: 2000 }), true);
 });
+
+test('Mahlzeit-Empfehlung: Anteile ergeben das Tagesziel, Spannen sind auf 50 kcal gerundet', async () => {
+  const { mealRecommendation, MEAL_SHARE } = await import('../src/domain/dashboard.ts');
+  const total = Object.values(MEAL_SHARE).reduce((a, b) => a + b, 0);
+  assert.ok(Math.abs(total - 1) < 1e-9);
+  assert.deepEqual(mealRecommendation('breakfast', 2000), { min: 450, max: 550 });
+  assert.deepEqual(mealRecommendation('lunch', 2000), { min: 650, max: 750 });
+  const snack = mealRecommendation('snacks', 1200);
+  assert.ok(snack.min >= 50 && snack.max > snack.min && snack.min % 50 === 0 && snack.max % 50 === 0);
+  assert.equal(mealRecommendation('dinner', null), null);
+  assert.equal(mealRecommendation('dinner', 0), null);
+});

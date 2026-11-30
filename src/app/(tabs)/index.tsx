@@ -3,13 +3,13 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { Ionicons } from '@expo/vector-icons';
-import { Screen, Surface, Muted, Heading, MacroTile, WeekStrip } from '../../components/UI';
+import { Screen, Surface, Muted, Heading, MacroTile, WeekStrip, ProgressRing, TAB_BAR_SPACE } from '../../components/UI';
 import { AddFoodMenu } from '../../components/AddFoodMenu';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { getPlan, getProfile, listEntries } from '../../db/repositories';
 import { localDateKey } from '../../domain/nutrition';
 import { entryDateFromParam } from '../../domain/history';
-import { calorieStatus, dayNutrition, MEALS, summarizeMeals } from '../../domain/dashboard';
+import { calorieStatus, dayNutrition, mealRecommendation, MEALS, summarizeMeals } from '../../domain/dashboard';
 import type { Meal, Profile, NutritionPlan, DiaryEntry } from '../../domain/types';
 
 export default function TodayScreen() {
@@ -43,6 +43,11 @@ export default function TodayScreen() {
   const dateLabel = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(dy, dm - 1, dd));
   const progress = Math.min(100, Math.max(0, status.ratio * 100));
 
+  function recommendation(meal: Meal): string {
+    const range = mealRecommendation(meal, plan?.dailyTargetKcal ?? null);
+    return range ? `Empfohlen: ${range.min}–${range.max} kcal` : 'Noch keine Einträge';
+  }
+
   function openMenu(meal: Meal = 'snacks') { setSelectedMeal(meal); setMenuOpen(true); }
   function navigateToBarcode() {
     setMenuOpen(false);
@@ -54,7 +59,7 @@ export default function TodayScreen() {
   }
 
   return <Screen padded={false}>
-    <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 22, paddingBottom: 128, gap: 20 }}>
+    <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 22, paddingBottom: TAB_BAR_SPACE + 70, gap: 20 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={{ color: palette.muted, fontSize: 13, fontWeight: '500' }}>{dateLabel}</Text>
@@ -75,9 +80,12 @@ export default function TodayScreen() {
 
       <View accessible accessibilityRole="progressbar" accessibilityLabel={isToday ? 'Kalorien heute' : 'Kalorien am gewählten Tag'}
         accessibilityValue={{ min: 0, max: 100, now: Math.round(progress) }} style={{ gap: 4, marginTop: 4 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
-          <Text style={{ color: palette.text, fontSize: 64, fontWeight: '400', letterSpacing: -3 }}>{Math.round(today.kcal)}</Text>
-          <Text style={{ color: palette.text, fontSize: 32, fontWeight: '400', letterSpacing: -1 }}>kcal</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexShrink: 1 }}>
+            <Text adjustsFontSizeToFit numberOfLines={1} style={{ color: palette.text, fontSize: 64, fontWeight: '400', letterSpacing: -3 }}>{Math.round(today.kcal)}</Text>
+            <Text style={{ color: palette.text, fontSize: 30, fontWeight: '400', letterSpacing: -1 }}>kcal</Text>
+          </View>
+          {plan ? <ProgressRing ratio={status.ratio} over={status.exceeded > 0} size={74} /> : null}
         </View>
         {plan ? <Text style={{ color: status.exceeded > 0 ? palette.danger : palette.muted, fontSize: 16 }}>
           {status.exceeded > 0 ? `${Math.round(status.exceeded)} kcal über Ziel` : `${Math.round(status.remaining ?? 0)} kcal übrig`}
@@ -133,7 +141,10 @@ export default function TodayScreen() {
             </View>
             <View style={{ flex: 1, gap: 3 }}>
               <Text style={{ color: palette.text, fontSize: 16, fontWeight: '600' }}>{definition.label}</Text>
-              <Text style={{ color: palette.subtle, fontSize: 12 }}>{Math.round(group.nutrition.kcal)} kcal · {group.entries.length} {group.entries.length === 1 ? 'Eintrag' : 'Einträge'}</Text>
+              <Text style={{ color: palette.subtle, fontSize: 12 }}>
+                {group.entries.length ? `${Math.round(group.nutrition.kcal)} kcal · ` : ''}
+                {recommendation(group.meal)}
+              </Text>
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel={`${definition.label} hinzufügen`} hitSlop={10} onPress={() => openMenu(group.meal)}
               style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 999, backgroundColor: palette.surface2, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
@@ -151,7 +162,7 @@ export default function TodayScreen() {
       })}
     </ScrollView>
     <Pressable accessibilityRole="button" accessibilityLabel="Lebensmittel erfassen" onPress={() => openMenu()}
-      style={({ pressed }) => ({ position: 'absolute', right: 22, bottom: 24, width: 62, height: 62, borderRadius: 999,
+      style={({ pressed }) => ({ position: 'absolute', right: 24, bottom: 104, width: 62, height: 62, borderRadius: 999,
         backgroundColor: palette.primary, justifyContent: 'center', alignItems: 'center', opacity: pressed ? 0.84 : 1,
         elevation: 12, shadowColor: palette.primary, shadowOpacity: 0.3, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } })}>
       <Ionicons name="add" color={palette.onPrimary} size={32} />

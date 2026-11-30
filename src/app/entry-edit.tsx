@@ -8,7 +8,7 @@ import { MEALS } from '../domain/dashboard';
 import { applyEntryEdit, entryToEditDraft, previewEditedNutrition, validateEntryEdit, type EntryEditDraft } from '../domain/entryEdit';
 import type { DiaryEntry } from '../domain/types';
 import { useAppTheme } from '../theme/ThemeProvider';
-import { Heading, Muted, Screen, Surface } from '../components/UI';
+import { Heading, Muted, Screen, Surface, RoundButton } from '../components/UI';
 
 const fields: { key: 'kcal100' | 'carbs100' | 'protein100' | 'fat100'; label: string; unit: string }[] = [
   { key: 'kcal100', label: 'Kalorien', unit: 'kcal' },
@@ -77,11 +77,7 @@ export default function EntryEditScreen() {
   return <Screen>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 19, paddingTop: 20, paddingBottom: 45 }}>
-        <Pressable accessibilityRole="button" onPress={() => router.back()}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 8 }}>
-          <Ionicons name="chevron-back" size={20} color={palette.muted} />
-          <Text style={{ color: palette.muted, fontWeight: '700' }}>Zurück</Text>
-        </Pressable>
+        <RoundButton icon="chevron-back" label="Zurück" onPress={() => router.back()} />
         <Heading size={30}>Eintrag bearbeiten</Heading>
         <Muted>Nur dieser Tagebucheintrag wird angepasst. Die Lebensmittel-Datenbank und andere Tage bleiben unverändert.</Muted>
         {loading ? <ActivityIndicator color={palette.primary} /> : draft ? <>
@@ -119,7 +115,7 @@ export default function EntryEditScreen() {
           </Surface>
           {error ? <Text accessibilityRole="alert" style={{ color: palette.danger }}>{error}</Text> : null}
           <Pressable accessibilityRole="button" disabled={saving} onPress={save}
-            style={{ backgroundColor: palette.primary, minHeight: 56, borderRadius: 18, opacity: saving ? 0.6 : 1,
+            style={{ backgroundColor: palette.primary, minHeight: 56, borderRadius: 999, opacity: saving ? 0.6 : 1,
               alignItems: 'center', justifyContent: 'center' }}>
             {saving ? <ActivityIndicator color={palette.onPrimary} /> : <Text style={{ color: palette.onPrimary, fontWeight: '800', fontSize: 16 }}>Änderungen speichern</Text>}
           </Pressable>

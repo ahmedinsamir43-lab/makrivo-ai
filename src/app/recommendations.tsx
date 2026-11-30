@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressa
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Screen, Surface, Heading, Muted } from '../components/UI';
+import { Screen, Surface, Heading, Muted, RoundButton } from '../components/UI';
 import { useAppTheme } from '../theme/ThemeProvider';
 import { dayNutrition, MEALS } from '../domain/dashboard';
 import { addNutrition, localDateKey, scaleNutrition } from '../domain/nutrition';
@@ -95,9 +95,7 @@ export default function RecommendationsScreen() {
 
   return <Screen>
     <ScrollView contentContainerStyle={{ paddingTop: 20, paddingBottom: 70, gap: 20 }}>
-      <Pressable onPress={() => router.back()} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 8, alignSelf: 'flex-start' }}>
-        <Ionicons name="chevron-back" color={palette.muted} size={21} /><Text style={{ color: palette.muted, fontWeight: '600' }}>Zurück</Text>
-      </Pressable>
+      <RoundButton icon="chevron-back" label="Zurück" onPress={() => router.back()} />
       <View style={{ gap: 9 }}>
         <View style={{ flexDirection: 'row', gap: 9, alignItems: 'center' }}>
           <Ionicons name="sparkles" color={palette.primary} size={21} />
@@ -177,7 +175,7 @@ export default function RecommendationsScreen() {
             </View>
             <Muted style={{ fontSize: 12 }}>{suggestion.explanation}</Muted>
             <Pressable accessibilityRole="button" disabled={!!saving} onPress={() => openEditor(suggestion)}
-              style={({ pressed }) => ({ backgroundColor: palette.primary, borderRadius: 15, minHeight: 49,
+              style={({ pressed }) => ({ backgroundColor: palette.primary, borderRadius: 999, minHeight: 49,
                 alignItems: 'center', justifyContent: 'center', opacity: !!saving || pressed ? 0.65 : 1 })}>
               {saving === suggestion.id ? <ActivityIndicator color={palette.onPrimary} /> : <Text style={{ color: palette.onPrimary, fontWeight: '800', fontSize: 14 }}>Portionen prüfen & anpassen</Text>}
             </Pressable>
@@ -215,7 +213,7 @@ export default function RecommendationsScreen() {
             {profile?.exclusionsNote ? <Muted style={{ fontSize: 12 }}>Deine Notiz: {profile.exclusionsNote}. Zutaten und Allergene selbst überprüfen.</Muted> : null}
           </ScrollView>
           <Pressable accessibilityRole="button" onPress={confirmEdited} disabled={!editedItems || !!saving}
-            style={{ minHeight: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.primary,
+            style={{ minHeight: 54, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.primary,
               opacity: !editedItems || saving ? 0.45 : 1 }}>
             {saving ? <ActivityIndicator color={palette.onPrimary} /> : <Text style={{ color: palette.onPrimary, fontWeight: '800', fontSize: 16 }}>Bestätigen & eintragen</Text>}
           </Pressable>

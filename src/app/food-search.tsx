@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Screen, Surface, Heading, Muted, PrimaryButton, EntryDateNote } from '../components/UI';
+import { Screen, Surface, Heading, Muted, PrimaryButton, EntryDateNote, RoundButton } from '../components/UI';
 import { listFavoriteIds, saveFood, searchLocalFoods, setFavorite } from '../db/repositories';
 import { blsDataset } from '../data/blsData';
 import { BLS_ATTRIBUTION, blsToFood, searchBls, type BlsFood } from '../domain/bls';
@@ -95,9 +95,7 @@ export default function FoodSearchScreen() {
 
   return <Screen>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 23, paddingBottom: 35, gap: 18 }}>
-      <Pressable accessibilityRole="button" onPress={() => router.back()} style={{ alignSelf: 'flex-start', paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-        <Ionicons name="chevron-back" size={21} color={palette.muted} /><Text style={{ color: palette.muted, fontWeight: '600' }}>Zurück</Text>
-      </Pressable>
+      <RoundButton icon="chevron-back" label="Zurück" onPress={() => router.back()} />
       <Heading size={30}>Lebensmittel suchen</Heading>
       <EntryDateNote date={date} />
       <Muted>Über 7.000 Grundlebensmittel aus dem Bundeslebensmittelschlüssel sind offline durchsuchbar. Markenprodukte findest du per Barcode oder bei Open Food Facts.</Muted>
