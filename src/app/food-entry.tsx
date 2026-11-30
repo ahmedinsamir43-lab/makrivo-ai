@@ -3,10 +3,11 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Screen, Heading, Muted, PrimaryButton, Surface } from '../components/UI';
+import { Screen, Heading, Muted, PrimaryButton, Surface, EntryDateNote } from '../components/UI';
 import { MEALS } from '../domain/dashboard';
 import { manualNutritionPer100g, parseDecimal, validateManualFood, type ManualFoodDraft } from '../domain/manualEntry';
-import { localDateKey, scaleNutrition } from '../domain/nutrition';
+import { scaleNutrition } from '../domain/nutrition';
+import { entryDateFromParam } from '../domain/history';
 import type { Food, Meal, DiaryEntry, NutritionValues, Profile } from '../domain/types';
 import { getFoodById, getProfile, saveFoodAndDiaryEntry } from '../db/repositories';
 import { useAppTheme } from '../theme/ThemeProvider';
@@ -28,7 +29,7 @@ function matchesOriginal(draft: ManualFoodDraft, food: Food | null, values: Nutr
 export default function FoodEntryScreen() {
   const router = useRouter();
   const db = useSQLiteContext();
-  const { meal: mealParam, foodId, barcode, draftName, draftKcal, draftCarbs, draftProtein, draftFat } = useLocalSearchParams<{ meal?: string; foodId?: string; barcode?: string; draftName?: string; draftKcal?: string; draftCarbs?: string; draftProtein?: string; draftFat?: string }>();
+  const { meal: mealParam, date: dateParam, foodId, barcode, draftName, draftKcal, draftCarbs, draftProtein, draftFat } = useLocalSearchParams<{ meal?: string; date?: string; foodId?: string; barcode?: string; draftName?: string; draftKcal?: string; draftCarbs?: string; draftProtein?: string; draftFat?: string }>();
   const { palette } = useAppTheme();
   const [meal, setMeal] = useState<Meal>(MEALS.some(x => x.id === mealParam) ? mealParam as Meal : 'snacks');
   const [food, setFood] = useState<Food | null>(null);
@@ -76,12 +77,12 @@ export default function FoodEntryScreen() {
       };
       const now = new Date();
       const entry: DiaryEntry = {
-        id: newId('entry'), localDate: localDateKey(now), meal, foodId: useOriginal ? food!.id : foodToSave!.id,
+        id: newId('entry'), localDate: entryDateFromParam(dateParam, now), meal, foodId: useOriginal ? food!.id : foodToSave!.id,
         foodNameSnapshot: draft.name.trim(), portionG: parseDecimal(draft.portion)!, nutrition,
         confidence: null, createdAt: now.toISOString(),
       };
       await saveFoodAndDiaryEntry(db, foodToSave, entry);
-      router.replace('/(tabs)');
+      router.replace({ pathname: '/(tabs)', params: { date: entryDateFromParam(dateParam) } });
     } catch (e) {
       setError(`Der Eintrag konnte nicht gespeichert werden. ${(e as Error).message}`);
     } finally { setSaving(false); }
@@ -111,6 +112,7 @@ export default function FoodEntryScreen() {
           <Text style={{ color: palette.muted, fontWeight: '600' }}>Zurück</Text>
         </Pressable>
         <Heading size={29}>{food ? 'Portion hinzufügen' : 'Lebensmittel erfassen'}</Heading>
+        <EntryDateNote date={entryDateFromParam(dateParam)} />
         <Muted>Trage Nährwerte pro 100 g ein. Deine Portion wird automatisch umgerechnet. Gespeichert wird erst nach Bestätigung.</Muted>
         {loading ? <ActivityIndicator color={palette.primary} /> : <>
           <Surface style={{ gap: 16 }}>
@@ -157,7 +159,7 @@ export default function FoodEntryScreen() {
           {error ? <Text accessibilityRole="alert" style={{ color: palette.danger, fontWeight: '600' }}>{error}</Text> : null}
           <Pressable accessibilityRole="button" disabled={saving} onPress={save}
             style={{ minHeight: 56, borderRadius: 18, backgroundColor: palette.primary, alignItems: 'center', justifyContent: 'center', opacity: saving ? 0.6 : 1 }}>
-            {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: '800' }}>Bestätigen & hinzufügen</Text>}
+            {saving ? <ActivityIndicator color={palette.onPrimary} /> : <Text style={{ color: palette.onPrimary, fontSize: 16, fontWeight: '800' }}>Bestätigen & hinzufügen</Text>}
           </Pressable>
           <Text style={{ color: palette.subtle, textAlign: 'center', fontSize: 12 }}>Dein Eintrag wird nur lokal in SQLite gespeichert.</Text>
         </>}

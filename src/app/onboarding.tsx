@@ -160,7 +160,7 @@ export default function OnboardingScreen() {
             <Text style={{ fontSize: 16, fontWeight: '700', color: palette.text }}>{option.label}</Text>
             {option.help ? <Muted style={{ fontSize: 13 }}>{option.help}</Muted> : null}
           </View>
-          <Ionicons name={selected ? 'checkmark-circle' : 'ellipse-outline'} color={selected ? '#76A8FF' : palette.subtle} size={24} />
+          <Ionicons name={selected ? 'checkmark-circle' : 'ellipse-outline'} color={selected ? palette.primary : palette.subtle} size={24} />
         </Pressable>;
       })}
     </View>;

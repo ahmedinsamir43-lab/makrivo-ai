@@ -3,17 +3,19 @@ import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Screen, Surface, Heading, Muted, PrimaryButton } from '../components/UI';
+import { Screen, Surface, Heading, Muted, PrimaryButton, EntryDateNote } from '../components/UI';
 import { listFavoriteIds, searchLocalFoods, setFavorite } from '../db/repositories';
 import { searchOffProducts, OFF_ATTRIBUTION, type SearchHit } from '../services/openFoodFacts';
 import { MEALS } from '../domain/dashboard';
+import { entryDateFromParam } from '../domain/history';
 import type { Food, Meal } from '../domain/types';
 import { useAppTheme } from '../theme/ThemeProvider';
 
 export default function FoodSearchScreen() {
   const router = useRouter();
   const db = useSQLiteContext();
-  const { meal: rawMeal } = useLocalSearchParams<{ meal?: string }>();
+  const { meal: rawMeal, date: rawDate } = useLocalSearchParams<{ meal?: string; date?: string }>();
+  const date = entryDateFromParam(rawDate);
   const meal: Meal = MEALS.some(x => x.id === rawMeal) ? rawMeal as Meal : 'snacks';
   const { palette } = useAppTheme();
   const [query, setQuery] = useState('');
@@ -76,6 +78,7 @@ export default function FoodSearchScreen() {
         <Ionicons name="chevron-back" size={21} color={palette.muted} /><Text style={{ color: palette.muted, fontWeight: '600' }}>Zurück</Text>
       </Pressable>
       <Heading size={30}>Lebensmittel suchen</Heading>
+      <EntryDateNote date={date} />
       <Muted>Finde bereits gespeicherte Lebensmittel oder lege ein neues an. Du kannst deine lokalen Lebensmittel durchsuchen oder gezielt im Open-Food-Facts-Katalog suchen.</Muted>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, backgroundColor: palette.surface, borderRadius: 17, borderWidth: 1, borderColor: palette.border }}>
         <Ionicons name="search-outline" size={22} color={palette.muted} />
@@ -84,7 +87,7 @@ export default function FoodSearchScreen() {
         {query.length > 0 ? <Pressable accessibilityRole="button" accessibilityLabel="Suche leeren" onPress={() => setQuery('')}><Ionicons name="close-circle" size={20} color={palette.subtle} /></Pressable> : null}
       </View>
       <PrimaryButton title="Eigenes Lebensmittel erfassen" icon="add-circle-outline"
-        onPress={() => router.push({ pathname: '/food-entry', params: { meal } })} />
+        onPress={() => router.push({ pathname: '/food-entry', params: { meal, date } })} />
       <Pressable accessibilityRole="button" disabled={onlineLoading} onPress={() => { void searchOnline(); }}
         style={{ minHeight: 51, borderRadius: 15, borderWidth: 1, borderColor: palette.primary, justifyContent: 'center', alignItems: 'center', flexDirection: 'row', gap: 9 }}>
         {onlineLoading ? <ActivityIndicator color={palette.primary} /> : <Ionicons name="globe-outline" size={19} color={palette.primary} />}
@@ -94,7 +97,7 @@ export default function FoodSearchScreen() {
       {onlineFoods.length ? <View style={{ gap: 10 }}>
         <Heading size={18}>Online-Produkte</Heading>
         {onlineFoods.map(hit => <Pressable key={hit.barcode} accessibilityRole="button"
-          onPress={() => router.push({ pathname: '/barcode-scanner', params: { meal, barcode: hit.barcode } })}
+          onPress={() => router.push({ pathname: '/barcode-scanner', params: { meal, date, barcode: hit.barcode } })}
           style={{ borderRadius: 17, padding: 15, backgroundColor: palette.surface, borderColor: palette.border, borderWidth: 1, flexDirection: 'row', gap: 10, alignItems: 'center' }}>
           <Ionicons name="barcode-outline" size={22} color={palette.primary} />
           <View style={{ flex: 1, gap: 4 }}><Text style={{ color: palette.text, fontWeight: '700' }}>{hit.name}</Text>
@@ -112,7 +115,7 @@ export default function FoodSearchScreen() {
       </Surface> : [...foods].sort((a, b) => Number(favorites.has(b.id)) - Number(favorites.has(a.id))).map(food => <View key={food.id}
         style={{ backgroundColor: palette.surface, borderColor: palette.border, borderWidth: 1, borderRadius: 19,
           flexDirection: 'row', gap: 8, alignItems: 'center', paddingRight: 10 }}>
-        <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/food-entry', params: { meal, foodId: food.id } })}
+        <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/food-entry', params: { meal, date, foodId: food.id } })}
           style={({ pressed }) => ({ flex: 1, padding: 16, flexDirection: 'row', gap: 14, alignItems: 'center',
             borderRadius: 19, backgroundColor: pressed ? palette.surface2 : palette.surface })}>
         <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: palette.surface2, alignItems: 'center', justifyContent: 'center' }}>

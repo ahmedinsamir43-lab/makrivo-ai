@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { initializeDatabase } from '../db/init';
 import { AppThemeProvider, useAppTheme } from '../theme/ThemeProvider';
+import { colors } from '../theme/colors';
 
 function RootNavigator() {
   const { mode } = useAppTheme();
@@ -27,7 +28,7 @@ function RootNavigator() {
 
 export default function RootLayout() {
   return <SafeAreaProvider>
-    <Suspense fallback={<View style={{ flex: 1, backgroundColor: '#090B10', justifyContent: 'center' }}><ActivityIndicator color="#2563EB" size="large" /></View>}>
+    <Suspense fallback={<View style={{ flex: 1, backgroundColor: colors.dark.background, justifyContent: 'center' }}><ActivityIndicator color={colors.dark.primary} size="large" /></View>}>
       <SQLiteProvider databaseName="makrivo.db" onInit={initializeDatabase} useSuspense>
         <AppThemeProvider><RootNavigator /></AppThemeProvider>
       </SQLiteProvider>

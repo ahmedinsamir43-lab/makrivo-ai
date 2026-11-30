@@ -198,7 +198,7 @@ export default function InsightsScreen() {
               padding: 14, flex: 1, fontSize: 17, color: palette.text }} />
           <Pressable accessibilityRole="button" disabled={saving} onPress={saveWeight} style={{ paddingVertical: 16, paddingHorizontal: 18,
             backgroundColor: palette.primary, borderRadius: 14, opacity: saving ? 0.5 : 1 }}>
-            <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>Speichern</Text>
+            <Text style={{ color: palette.onPrimary, fontWeight: '800' }}>Speichern</Text>
           </Pressable>
         </View>
         {weightForDate ? <Pressable accessibilityRole="button" onPress={confirmDeleteWeight} style={{ alignSelf: 'flex-start', padding: 6 }}>

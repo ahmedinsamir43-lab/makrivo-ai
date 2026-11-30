@@ -6,6 +6,6 @@ import { useAppTheme } from '../theme/ThemeProvider';
 export function BrandMark({ size = 64 }: { size?: number }) {
   const { palette } = useAppTheme();
   return <View style={{ width: size, height: size, borderRadius: size * .3, backgroundColor: palette.primary, alignItems: 'center', justifyContent: 'center' }}>
-    <Text style={{ color: '#FFFFFF', fontSize: size * .55, fontWeight: '800', letterSpacing: -size * .06 }}>M</Text>
+    <Text style={{ color: palette.onPrimary, fontSize: size * .55, fontWeight: '800', letterSpacing: -size * .06 }}>M</Text>
   </View>;
 }

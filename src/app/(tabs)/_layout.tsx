@@ -9,7 +9,7 @@ export default function TabLayout() {
   const { palette } = useAppTheme();
   return <Tabs screenOptions={({ route }) => ({
     headerShown: false,
-    tabBarActiveTintColor: palette.primary === '#2563EB' ? '#6FA1FF' : palette.primary,
+    tabBarActiveTintColor: palette.primary,
     tabBarInactiveTintColor: palette.subtle,
     tabBarStyle: { backgroundColor: palette.tabBar, borderTopColor: palette.border, height: 70, paddingTop: 8, paddingBottom: 10 },
     tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },

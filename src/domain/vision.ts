@@ -110,7 +110,7 @@ export function visionTotals(drafts: readonly VisionDraft[]): NutritionValues {
   return addNutrition(drafts.filter(d => d.selected && !validateVisionDrafts([d])).map(draftNutrition));
 }
 /** Pure projection; actual persistence only happens after explicit confirmation. */
-export function prepareVisionEntries(drafts: readonly VisionDraft[], meal: Meal, when: Date, idFactory: () => string): { food: Food; entry: DiaryEntry }[] {
+export function prepareVisionEntries(drafts: readonly VisionDraft[], meal: Meal, when: Date, idFactory: () => string, localDate: string = localDateKey(when)): { food: Food; entry: DiaryEntry }[] {
   const error = validateVisionDrafts(drafts);
   if (error) throw new RangeError(error);
   return drafts.filter(d => d.selected).map(d => {
@@ -128,7 +128,7 @@ export function prepareVisionEntries(drafts: readonly VisionDraft[], meal: Meal,
       },
     };
     const entry: DiaryEntry = {
-      id: `vision_entry_${id}`, localDate: localDateKey(when), createdAt: when.toISOString(), meal,
+      id: `vision_entry_${id}`, localDate, createdAt: when.toISOString(), meal,
       foodId: food.id, foodNameSnapshot: food.name, portionG, nutrition, confidence: d.confidence,
     };
     return { food, entry };

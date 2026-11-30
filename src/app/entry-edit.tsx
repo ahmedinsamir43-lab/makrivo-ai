@@ -121,7 +121,7 @@ export default function EntryEditScreen() {
           <Pressable accessibilityRole="button" disabled={saving} onPress={save}
             style={{ backgroundColor: palette.primary, minHeight: 56, borderRadius: 18, opacity: saving ? 0.6 : 1,
               alignItems: 'center', justifyContent: 'center' }}>
-            {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 16 }}>Änderungen speichern</Text>}
+            {saving ? <ActivityIndicator color={palette.onPrimary} /> : <Text style={{ color: palette.onPrimary, fontWeight: '800', fontSize: 16 }}>Änderungen speichern</Text>}
           </Pressable>
         </> : <Surface><Text accessibilityRole="alert" style={{ color: palette.danger }}>{error || 'Eintrag nicht verfügbar.'}</Text></Surface>}
       </ScrollView>

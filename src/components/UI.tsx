@@ -2,6 +2,8 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View, type ViewStyle, type StyleProp, type TextStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { macroStatus } from '../domain/dashboard';
+import { localDateKey } from '../domain/nutrition';
 import { useAppTheme } from '../theme/ThemeProvider';
 
 export function Screen({ children, padded = true }: { children: React.ReactNode; padded?: boolean }) {
@@ -11,14 +13,15 @@ export function Screen({ children, padded = true }: { children: React.ReactNode;
   </SafeAreaView>;
 }
 
+/** Weiche Kachel ohne harte Kontur: im dunklen Modus hebt sie sich nur über die Fläche ab. */
 export function Surface({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
-  const { palette } = useAppTheme();
-  return <View style={[styles.surface, { backgroundColor: palette.surface, borderColor: palette.border }, style]}>{children}</View>;
+  const { palette, mode } = useAppTheme();
+  return <View style={[styles.surface, { backgroundColor: palette.surface, borderColor: mode === 'dark' ? palette.surface : palette.border }, style]}>{children}</View>;
 }
 
 export function Heading({ children, size = 26 }: { children: React.ReactNode; size?: number }) {
   const { palette } = useAppTheme();
-  return <Text style={{ color: palette.text, fontSize: size, fontWeight: '700', letterSpacing: -0.8 }}>{children}</Text>;
+  return <Text style={{ color: palette.text, fontSize: size, fontWeight: '500', letterSpacing: -0.6 }}>{children}</Text>;
 }
 
 export function Muted({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) {
@@ -34,9 +37,75 @@ export function PrimaryButton({ title, icon, onPress }: { title: string; icon?: 
   </Pressable>;
 }
 
+const WEEKDAY = new Intl.DateTimeFormat('de-DE', { weekday: 'short' });
+
+const DAY_LABEL = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+
+/**
+ * Wochenleiste wie in der Vorlage: die letzten sechs Tage, heute und morgen.
+ * Der gewählte Tag ist eine Cyan-Pille; vergangene Tage sind antippbar (zum Nachtragen), zukünftige nicht.
+ */
+export function WeekStrip({ selected, onSelect }: { selected: string; onSelect: (dateKey: string) => void }) {
+  const { palette } = useAppTheme();
+  const now = new Date();
+  const days = [-5, -4, -3, -2, -1, 0, 1].map(offset => new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset));
+  return <View style={styles.weekStrip} accessibilityRole="tablist">
+    {days.map((day, index) => {
+      const key = localDateKey(day);
+      const active = key === selected;
+      const future = index === days.length - 1;
+      const label = index === 5 ? 'Heute' : index === 4 ? 'Gestern' : DAY_LABEL.format(day);
+      return <Pressable key={key} disabled={future} onPress={() => onSelect(key)} hitSlop={4}
+        accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: active, disabled: future }}
+        style={({ pressed }) => [styles.weekDay, active && { backgroundColor: palette.primary }, { opacity: future ? 0.3 : pressed ? 0.7 : 1 }]}>
+        <Text style={{ color: active ? palette.onPrimary : palette.subtle, fontSize: 10, fontWeight: '600' }}>{WEEKDAY.format(day).replace('.', '')}</Text>
+        <Text style={{ color: active ? palette.onPrimary : palette.muted, fontSize: 14, fontWeight: active ? '700' : '500' }}>{day.getDate()}</Text>
+      </Pressable>;
+    })}
+  </View>;
+}
+
+/** Makro-Kachel: Anteil am Tagesziel als große Zahl, darunter Ist/Soll und ein dünner Balken. Überschreitung wird rot. */
+export function MacroTile({ label, current, target, color }: { label: string; current: number; target: number | null; color: string }) {
+  const { palette } = useAppTheme();
+  const status = macroStatus(current, target);
+  const tone = status.over ? palette.danger : palette.text;
+  const value = target === null ? '—' : status.percentage === null ? 'Über' : `${status.percentage}%`;
+  return <View accessible accessibilityRole="summary"
+    accessibilityLabel={`${label}: ${Math.round(current)} von ${target ?? 'unbekannt'} Gramm${status.over ? ', Ziel überschritten' : ''}`}
+    style={[styles.macroTile, { backgroundColor: palette.surface }]}>
+    <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: palette.muted, fontSize: 12, fontWeight: '500' }}>{label}</Text>
+    <Text style={{ color: tone, fontSize: 24, fontWeight: '500', letterSpacing: -0.8, marginTop: 18 }}>{value}</Text>
+    <Text style={{ color: palette.subtle, fontSize: 11 }}>{Math.round(current)} / {target ?? '—'} g</Text>
+    <View style={{ height: 3, borderRadius: 3, backgroundColor: palette.surface2, marginTop: 8, overflow: 'hidden' }}>
+      <View style={{ height: 3, borderRadius: 3, width: `${Math.min(100, Math.max(0, status.ratio * 100))}%` as `${number}%`, backgroundColor: status.over ? palette.danger : color }} />
+    </View>
+  </View>;
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  surface: { borderRadius: 24, borderWidth: 1, padding: 20 },
-  button: { minHeight: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10 },
+  surface: { borderRadius: 22, borderWidth: 1, padding: 18 },
+  button: { minHeight: 54, borderRadius: 999, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10 },
   buttonText: { fontSize: 16, fontWeight: '700' },
+  weekStrip: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  weekDay: { width: 40, height: 52, borderRadius: 999, alignItems: 'center', justifyContent: 'center', gap: 1 },
+  macroTile: { flex: 1, minWidth: 0, borderRadius: 20, padding: 13 },
 });
+
+/** Hinweis-Pille, wenn ein Eintrag für einen vergangenen Tag nachgetragen wird. Für heute bleibt sie unsichtbar. */
+export function EntryDateNote({ date }: { date: string }) {
+  const { palette } = useAppTheme();
+  const [y, m, d] = date.split('-').map(Number);
+  const target = new Date(y, m - 1, d);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((today.getTime() - target.getTime()) / 86400000);
+  if (days <= 0) return null;
+  const label = days === 1 ? 'gestern' : new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }).format(target);
+  return <View accessibilityRole="text" style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: palette.primarySoft, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}>
+    <Ionicons name="time-outline" size={14} color={palette.primary} />
+    <Text style={{ color: palette.primary, fontSize: 12, fontWeight: '600' }}>Nachtrag für {label}</Text>
+  </View>;
+}

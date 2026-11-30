@@ -43,3 +43,14 @@ test('weekly bar averages only logged days and marks missing weeks', () => {
   assert.equal(bars[1].value, null);
   assert.equal(bars[2].value, 1500);
 });
+
+test('Nachtragen: vergangene Tage erlaubt, ungültige oder zukünftige Daten fallen auf heute zurück', async () => {
+  const { entryDateFromParam } = await import('../src/domain/history.ts');
+  const justAfterMidnight = new Date(2026, 10, 30, 0, 15);
+  assert.equal(entryDateFromParam('2026-11-29', justAfterMidnight), '2026-11-29');
+  assert.equal(entryDateFromParam('2026-11-30', justAfterMidnight), '2026-11-30');
+  assert.equal(entryDateFromParam('2026-12-01', justAfterMidnight), '2026-11-30');
+  assert.equal(entryDateFromParam('2026-02-30', justAfterMidnight), '2026-11-30');
+  assert.equal(entryDateFromParam(undefined, justAfterMidnight), '2026-11-30');
+  assert.equal(entryDateFromParam(['2026-11-29'], justAfterMidnight), '2026-11-30');
+});

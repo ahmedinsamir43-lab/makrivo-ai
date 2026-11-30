@@ -29,7 +29,7 @@ export default function WelcomeScreen() {
             ['shield-checkmark-outline', 'Deine Daten, dein Gerät', 'Lokale Speicherung mit SQLite'],
           ] as const).map(([icon, title, subtitle]) => <View key={title} style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
             <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: palette.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name={icon} size={23} color={palette.primary === '#2563EB' ? '#74A7FF' : palette.primary} />
+              <Ionicons name={icon} size={23} color={palette.primary} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ color: palette.text, fontSize: 15, fontWeight: '700' }}>{title}</Text>

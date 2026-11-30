@@ -4,10 +4,11 @@ import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'ex
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Screen, Surface, Muted, Heading, PrimaryButton } from '../components/UI';
+import { Screen, Surface, Muted, Heading, PrimaryButton, EntryDateNote } from '../components/UI';
 import { useAppTheme } from '../theme/ThemeProvider';
 import { normalizeBarcode, type BarcodeKind } from '../domain/barcodes';
-import { localDateKey, scaleNutrition } from '../domain/nutrition';
+import { scaleNutrition } from '../domain/nutrition';
+import { entryDateFromParam } from '../domain/history';
 import { parseDecimal } from '../domain/manualEntry';
 import { directExclusionMatches, formatAllergens } from '../domain/foodWarnings';
 import { MEALS } from '../domain/dashboard';
@@ -22,7 +23,7 @@ export default function BarcodeScannerScreen() {
   const db = useSQLiteContext();
   const router = useRouter();
   const { palette } = useAppTheme();
-  const params = useLocalSearchParams<{ meal?: string; barcode?: string }>();
+  const params = useLocalSearchParams<{ meal?: string; barcode?: string; date?: string }>();
   const [meal, setMeal] = useState<Meal>(MEALS.some(m => m.id === params.meal) ? params.meal as Meal : 'snacks');
   const [permission, requestPermission] = useCameraPermissions();
   const [torch, setTorch] = useState(false);
@@ -118,11 +119,11 @@ export default function BarcodeScannerScreen() {
     try {
       const now = new Date();
       const entry: DiaryEntry = {
-        id: uid('entry'), localDate: localDateKey(now), meal, foodId: food.id,
+        id: uid('entry'), localDate: entryDateFromParam(params.date, now), meal, foodId: food.id,
         foodNameSnapshot: food.name, portionG: portionG!, nutrition, confidence: null, createdAt: now.toISOString(),
       };
       await saveFoodAndDiaryEntry(db, food, entry);
-      router.replace('/(tabs)');
+      router.replace({ pathname: '/(tabs)', params: { date: entryDateFromParam(params.date) } });
     } catch {
       setError('Produkt konnte nicht eingetragen werden. Bitte erneut versuchen.');
     } finally { setSaving(false); }
@@ -130,7 +131,7 @@ export default function BarcodeScannerScreen() {
   function editManually() {
     const p = food?.nutritionPer100g;
     router.push({ pathname: '/food-entry', params: {
-      meal, barcode: result?.barcode || manualCode,
+      meal, date: entryDateFromParam(params.date), barcode: result?.barcode || manualCode,
       ...(food?.barcode ? { foodId: food.id } : {}),
       ...(food && p ? { draftName: food.name, draftKcal: String(p.kcal), draftCarbs: String(p.carbsG), draftProtein: String(p.proteinG), draftFat: String(p.fatG) } : {}),
     } });
@@ -142,7 +143,7 @@ export default function BarcodeScannerScreen() {
         <Pressable onPress={() => router.back()} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, alignSelf: 'flex-start' }}>
           <Ionicons name="chevron-back" size={21} color={palette.muted} /><Text style={{ color: palette.muted }}>Zurück</Text>
         </Pressable>
-        <View style={{ gap: 6 }}><Heading size={29}>Barcode scannen</Heading>
+        <View style={{ gap: 6 }}><Heading size={29}>Barcode scannen</Heading><EntryDateNote date={entryDateFromParam(params.date)} />
           <Muted>EAN-13, EAN-8, UPC-A und UPC-E. Nährwerte werden aus Open Food Facts abgerufen.</Muted></View>
 
         {!result && !working ? <Surface style={{ gap: 14, padding: 14 }}>
@@ -156,7 +157,7 @@ export default function BarcodeScannerScreen() {
               <CameraView style={{ flex: 1 }} facing="back" enableTorch={torch}
                 barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e'] }}
                 onBarcodeScanned={scanned} />
-              <View pointerEvents="none" style={{ position: 'absolute', top: 65, left: 30, right: 30, bottom: 65, borderWidth: 2, borderRadius: 15, borderColor: '#7FAFFF' }} />
+              <View pointerEvents="none" style={{ position: 'absolute', top: 65, left: 30, right: 30, bottom: 65, borderWidth: 2, borderRadius: 15, borderColor: palette.primary }} />
             </View>
             <Pressable onPress={() => setTorch(v => !v)} accessibilityRole="button" style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9 }}>
               <Ionicons name={torch ? 'flash' : 'flash-outline'} size={18} color={palette.muted} />
@@ -181,7 +182,7 @@ export default function BarcodeScannerScreen() {
 
         {result?.kind === 'found' && food && <>
           <Surface style={{ gap: 14, backgroundColor: palette.surface2 }}>
-            <Text style={{ color: '#8BAFFA', fontSize: 12, fontWeight: '800', letterSpacing: 1 }}>PRODUKT GEFUNDEN</Text>
+            <Text style={{ color: palette.primary, fontSize: 12, fontWeight: '800', letterSpacing: 1 }}>PRODUKT GEFUNDEN</Text>
             <Heading size={23}>{food.name}</Heading>
             {food.brand ? <Muted>{food.brand}</Muted> : null}
             <Muted>{food.barcode} · {food.source === 'off' ? OFF_ATTRIBUTION : 'Lokal gespeichertes Produkt'}</Muted>

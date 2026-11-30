@@ -82,10 +82,10 @@ export default function DiaryScreen() {
       {entries.length === 0 ? <Surface style={{ gap: 13, paddingVertical: 38, alignItems: 'center' }}>
         <Ionicons name="book-outline" color={palette.muted} size={34} />
         <Text style={{ color: palette.text, fontSize: 17, fontWeight: '700' }}>Noch keine Einträge</Text>
-        <Muted style={{ textAlign: 'center' }}>{isToday ? 'Erfasse deine erste Mahlzeit für heute.' : 'Hier sind keine Mahlzeiten gespeichert.'}</Muted>
-        {isToday ? <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/food-search', params: { meal: 'snacks' } })}>
+        <Muted style={{ textAlign: 'center' }}>{isToday ? 'Erfasse deine erste Mahlzeit für heute.' : 'Für diesen Tag ist noch nichts eingetragen.'}</Muted>
+        <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/food-search', params: { meal: 'snacks', date } })}>
           <Text style={{ color: palette.primary, fontWeight: '700' }}>Lebensmittel hinzufügen ›</Text>
-        </Pressable> : null}
+        </Pressable>
       </Surface> : groups.filter(group => group.entries.length > 0).map(group => {
         const meal = MEALS.find(x => x.id === group.meal)!;
         return <Surface key={group.meal} style={{ gap: 11 }}>
@@ -107,14 +107,14 @@ export default function DiaryScreen() {
               <Ionicons name="trash-outline" color={palette.muted} size={19} />
             </Pressable>
           </View>)}
-          {isToday ? <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/food-search', params: { meal: group.meal } })}
+          <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/food-search', params: { meal: group.meal, date } })}
             style={{ paddingTop: 7, flexDirection: 'row', alignItems: 'center', gap: 7 }}>
             <Ionicons name="add-circle-outline" size={17} color={palette.primary} />
             <Text style={{ color: palette.primary, fontWeight: '700', fontSize: 13 }}>Hinzufügen</Text>
-          </Pressable> : null}
+          </Pressable>
         </Surface>;
       })}
-      {!isToday ? <Muted style={{ textAlign: 'center', fontSize: 12 }}>Vergangene Einträge kannst du bearbeiten oder löschen. Neue Lebensmittel werden derzeit für heute erfasst.</Muted> : null}
+      {!isToday ? <Muted style={{ textAlign: 'center', fontSize: 12 }}>Vergangene Einträge kannst du bearbeiten oder löschen. Über das Plus kannst du für diesen Tag nachtragen.</Muted> : null}
     </ScrollView>
   </Screen>;
 }

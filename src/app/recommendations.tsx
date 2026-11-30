@@ -100,8 +100,8 @@ export default function RecommendationsScreen() {
       </Pressable>
       <View style={{ gap: 9 }}>
         <View style={{ flexDirection: 'row', gap: 9, alignItems: 'center' }}>
-          <Ionicons name="sparkles" color={palette.primary === '#2563EB' ? '#84B5FF' : palette.primary} size={21} />
-          <Text style={{ color: palette.primary === '#2563EB' ? '#84B5FF' : palette.primary, fontSize: 12, fontWeight: '800', letterSpacing: 1.3 }}>SMART EMPFEHLUNGEN</Text>
+          <Ionicons name="sparkles" color={palette.primary} size={21} />
+          <Text style={{ color: palette.primary, fontSize: 12, fontWeight: '800', letterSpacing: 1.3 }}>SMART EMPFEHLUNGEN</Text>
         </View>
         <Heading size={30}>Was soll ich noch essen?</Heading>
         <Muted>Passende Portionen und Kombinationen aus deinem bisherigen Ernährungstagebuch – lokal berechnet, ohne automatische Speicherung.</Muted>
@@ -165,7 +165,7 @@ export default function RecommendationsScreen() {
                 <Text style={{ color: palette.muted, fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>VORSCHLAG {index + 1}</Text>
                 <Text style={{ color: palette.text, fontSize: 19, fontWeight: '800', lineHeight: 26 }}>{suggestion.items.map(i => i.name).join(' + ')}</Text>
               </View>
-              <View style={{ padding: 10, backgroundColor: palette.primarySoft, borderRadius: 12 }}><Ionicons name="sparkles-outline" color="#8BB6FF" size={19} /></View>
+              <View style={{ padding: 10, backgroundColor: palette.primarySoft, borderRadius: 12 }}><Ionicons name="sparkles-outline" color={palette.primary} size={19} /></View>
             </View>
             {suggestion.items.map(item => <View key={item.key} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
               <Text numberOfLines={2} style={{ flex: 1, color: palette.muted, fontSize: 14 }}>{item.name}{item.estimated ? ' · geschätzt' : ''}</Text>
@@ -179,7 +179,7 @@ export default function RecommendationsScreen() {
             <Pressable accessibilityRole="button" disabled={!!saving} onPress={() => openEditor(suggestion)}
               style={({ pressed }) => ({ backgroundColor: palette.primary, borderRadius: 15, minHeight: 49,
                 alignItems: 'center', justifyContent: 'center', opacity: !!saving || pressed ? 0.65 : 1 })}>
-              {saving === suggestion.id ? <ActivityIndicator color="#FFFFFF" /> : <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 14 }}>Portionen prüfen & anpassen</Text>}
+              {saving === suggestion.id ? <ActivityIndicator color={palette.onPrimary} /> : <Text style={{ color: palette.onPrimary, fontWeight: '800', fontSize: 14 }}>Portionen prüfen & anpassen</Text>}
             </Pressable>
           </Surface>)}
         </View>
@@ -217,7 +217,7 @@ export default function RecommendationsScreen() {
           <Pressable accessibilityRole="button" onPress={confirmEdited} disabled={!editedItems || !!saving}
             style={{ minHeight: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.primary,
               opacity: !editedItems || saving ? 0.45 : 1 }}>
-            {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 16 }}>Bestätigen & eintragen</Text>}
+            {saving ? <ActivityIndicator color={palette.onPrimary} /> : <Text style={{ color: palette.onPrimary, fontWeight: '800', fontSize: 16 }}>Bestätigen & eintragen</Text>}
           </Pressable>
         </View>
       </KeyboardAvoidingView>

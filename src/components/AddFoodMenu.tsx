@@ -34,7 +34,7 @@ export function AddFoodMenu({ visible, onClose, onSearch, onBarcode, onPhoto }: 
           style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 13, backgroundColor: pressed ? palette.surface2 : palette.background,
             borderRadius: 18, borderWidth: 1, borderColor: palette.border, padding: 15, marginBottom: 11 })}>
           <View style={{ width: 48, height: 48, borderRadius: 15, backgroundColor: palette.primarySoft, justifyContent: 'center', alignItems: 'center' }}>
-            <Ionicons name={option.icon} size={23} color={palette.primary === '#2563EB' ? '#75A5FF' : palette.primary} />
+            <Ionicons name={option.icon} size={23} color={palette.primary} />
           </View>
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={{ color: palette.text, fontSize: 15, fontWeight: '700' }}>{option.title}</Text>
