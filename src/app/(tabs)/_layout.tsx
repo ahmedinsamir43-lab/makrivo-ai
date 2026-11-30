@@ -10,7 +10,7 @@ const tabIcons = {
   insights: ['analytics-outline', 'analytics'], settings: ['person-outline', 'person'],
 } as const;
 
-/** Schwebende Pillen-Leiste (Vorlage 2): aktives Symbol sitzt in einem Cyan-Kreis, keine Beschriftung. */
+/** Schwebende Pillen-Leiste (Vorlage 2): aktives Symbol sitzt in einem Akzent-Kreis, keine Beschriftung. */
 export default function TabLayout() {
   const { palette, mode } = useAppTheme();
   const insets = useSafeAreaInsets();

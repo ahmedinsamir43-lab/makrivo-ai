@@ -9,7 +9,7 @@ const LABEL_SPACE = 26;
 
 /**
  * Kalorienkurve im Stil der Vorlage: weiche Linie mit Verlauf darunter, Ziel als gestrichelte Linie,
- * ausgewählter Punkt mit Cyan-Pille und senkrechter Markierung. Tage ohne Daten bleiben Lücken.
+ * ausgewählter Punkt mit Akzent-Pille und senkrechter Markierung. Tage ohne Daten bleiben Lücken.
  */
 export function CalorieChart({ labels, values, target, selected, onSelect }: {
   labels: readonly string[]; values: readonly (number | null)[]; target: number | null;

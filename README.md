@@ -1,6 +1,6 @@
 # MAKRIVO AI – KI-Ernährungstracker für Android
 
-**Version 0.6.0 / Phase 6 – Quellcode, noch keine fertige APK.** Expo SDK 58, React Native, TypeScript, Expo Router, SQLite, Bundeslebensmittelschlüssel (BLS 4.0), Open Food Facts, Cloudflare Worker + Claude Vision. Dark-first mit tiefem Schwarz `#050505`, Kacheln `#161618`, Cyan `#8EF0F0` und Lime `#C9E36A` (Vorlage: `docs/design-reference/`).
+**Version 0.6.0 / Phase 6 – Quellcode, noch keine fertige APK.** Expo SDK 58, React Native, TypeScript, Expo Router, SQLite, Bundeslebensmittelschlüssel (BLS 4.0), Open Food Facts, Cloudflare Worker + Claude Vision. Dark-first mit tiefem Schwarz `#050505`, Kacheln `#161618`, Lime `#C9E36A` als Akzent (Vorlage: `docs/design-reference/`).
 
 ## Aktueller Funktionsumfang
 

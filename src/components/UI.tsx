@@ -44,7 +44,7 @@ const DAY_LABEL = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'nume
 
 /**
  * Wochenleiste wie in der Vorlage: die letzten sechs Tage, heute und morgen.
- * Der gewählte Tag ist eine Cyan-Pille; vergangene Tage sind antippbar (zum Nachtragen), zukünftige nicht.
+ * Der gewählte Tag ist eine Akzent-Pille; vergangene Tage sind antippbar (zum Nachtragen), zukünftige nicht.
  */
 export function WeekStrip({ selected, onSelect }: { selected: string; onSelect: (dateKey: string) => void }) {
   const { palette } = useAppTheme();
@@ -145,7 +145,7 @@ export function RoundButton({ icon, label, onPress, disabled = false }: {
   </Pressable>;
 }
 
-/** Auswahl-Pille wie in Design 1: ausgewählt = Cyan gefüllt, sonst dunkle Kachel. */
+/** Auswahl-Pille wie in Design 1: ausgewählt = Akzentfarbe gefüllt, sonst dunkle Kachel. */
 export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   const { palette } = useAppTheme();
   return <Pressable accessibilityRole="radio" accessibilityState={{ checked: selected }} onPress={onPress}
