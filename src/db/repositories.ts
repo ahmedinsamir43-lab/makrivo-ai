@@ -14,20 +14,25 @@ export async function getProfile(db: SQLiteDatabase): Promise<Profile | null> {
     heightCm: x.height_cm, currentWeightKg: x.weight_kg, goal: x.goal,
     targetWeightKg: x.target_weight_kg, activityLevel: x.activity_level,
     pace: x.pace, dietStyle: x.diet_style, exclusionsNote: x.exclusions_note,
+    focus: x.focus ?? 'standard', bodyFatPct: x.body_fat_pct ?? null,
+    trainingExperience: x.training_experience ?? null, strengthDaysPerWeek: x.strength_days ?? null,
   };
 }
 
 export async function saveProfile(db: Pick<SQLiteDatabase, 'runAsync'>, p: Profile): Promise<void> {
   await db.runAsync(`INSERT INTO profiles
-    (id, first_name, age, biological_sex, height_cm, weight_kg, goal, target_weight_kg, activity_level, pace, diet_style, exclusions_note)
-    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    (id, first_name, age, biological_sex, height_cm, weight_kg, goal, target_weight_kg, activity_level, pace, diet_style, exclusions_note,
+     focus, body_fat_pct, training_experience, strength_days)
+    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET first_name=excluded.first_name, age=excluded.age,
     biological_sex=excluded.biological_sex, height_cm=excluded.height_cm, weight_kg=excluded.weight_kg,
     goal=excluded.goal, target_weight_kg=excluded.target_weight_kg,
     activity_level=excluded.activity_level, pace=excluded.pace, diet_style=excluded.diet_style,
-    exclusions_note=excluded.exclusions_note, updated_at=datetime('now')`,
+    exclusions_note=excluded.exclusions_note, focus=excluded.focus, body_fat_pct=excluded.body_fat_pct,
+    training_experience=excluded.training_experience, strength_days=excluded.strength_days, updated_at=datetime('now')`,
     p.firstName, p.age, p.biologicalSex, p.heightCm, p.currentWeightKg, p.goal,
-    p.targetWeightKg, p.activityLevel, p.pace, p.dietStyle, p.exclusionsNote);
+    p.targetWeightKg, p.activityLevel, p.pace, p.dietStyle, p.exclusionsNote,
+    p.focus ?? 'standard', p.bodyFatPct ?? null, p.trainingExperience ?? null, p.strengthDaysPerWeek ?? null);
 }
 
 export async function getPlan(db: SQLiteDatabase): Promise<NutritionPlan | null> {
@@ -291,4 +296,23 @@ export async function setFavorite(db: SQLiteDatabase, foodId: string, favorite: 
   } else {
     await db.runAsync('DELETE FROM favorites WHERE food_id = ?', foodId);
   }
+}
+
+/** Einfache Schlüssel/Wert-Einstellungen (z. B. Datum der letzten Zielanpassung). */
+export async function getSetting(db: SQLiteDatabase, key: string): Promise<string | null> {
+  const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM app_settings WHERE key = ?', key);
+  return row?.value ?? null;
+}
+export async function setSetting(db: Pick<SQLiteDatabase, 'runAsync'>, key: string, value: string): Promise<void> {
+  await db.runAsync(`INSERT INTO app_settings (key, value) VALUES (?, ?)
+    ON CONFLICT(key) DO UPDATE SET value=excluded.value`, key, value);
+}
+
+export const ADAPTIVE_APPLIED_KEY = 'adaptive_applied_at';
+/** Neuen Plan und Anpassungsdatum gemeinsam speichern (alles oder nichts). */
+export async function applyAdaptivePlan(db: SQLiteDatabase, plan: NutritionPlan, localDate: string): Promise<void> {
+  await db.withExclusiveTransactionAsync(async tx => {
+    await savePlan(tx, plan);
+    await setSetting(tx, ADAPTIVE_APPLIED_KEY, localDate);
+  });
 }

@@ -9,14 +9,41 @@ const ADJUSTMENTS = {
   gain: { gentle: 200, steady: 300, aggressive: 500 },
 } as const;
 
+/**
+ * Zieltempo in % Körpergewicht pro Woche für Rekomposition (Abnahme) und Muskelaufbau (Zunahme).
+ * Abnahme: 0,5–1 %/Woche schützt Muskelmasse; langsamer ist für Trainierte besser
+ * (Helms et al. 2014, JISSN; Garthe et al. 2011, IJSNEM: 0,7 % schlug 1,4 %/Woche).
+ * Aufbau: ca. 0,25–0,5 %/Woche (Iraki et al. 2019, Sports).
+ */
+export const WEEKLY_RATE_PCT = {
+  recomp: { gentle: 0.25, steady: 0.5, aggressive: 0.75 },
+  muscle: { gentle: 0.25, steady: 0.5, aggressive: 0.75 },
+} as const;
+const KCAL_PER_KG = 7700;
+/** Defizit bei Rekomposition höchstens 20 % des Gesamtumsatzes, damit Training und Regeneration tragbar bleiben. */
+const RECOMP_MAX_DEFICIT_SHARE = 0.2;
+
+export function leanMassKg(p: Pick<Profile, 'currentWeightKg' | 'bodyFatPct'>): number | null {
+  return p.bodyFatPct == null ? null : p.currentWeightKg * (1 - p.bodyFatPct / 100);
+}
+
 /** General population estimate, not a diagnosis or individually prescribed diet. */
 export function calculateNutritionPlan(p: Profile): NutritionPlan {
   const invalid = validateProfile(p);
   if (invalid) throw new RangeError(invalid);
 
-  const bmrRaw = 10 * p.currentWeightKg + 6.25 * p.heightCm - 5 * p.age + (p.biologicalSex === 'male' ? 5 : -161);
+  const focus = p.focus ?? 'standard';
+  const lean = leanMassKg(p);
+  // Mit bekanntem Körperfett ist Katch-McArdle (Magermasse) genauer, sonst Mifflin-St Jeor.
+  const bmrRaw = lean !== null
+    ? 370 + 21.6 * lean
+    : 10 * p.currentWeightKg + 6.25 * p.heightCm - 5 * p.age + (p.biologicalSex === 'male' ? 5 : -161);
   const tdeeRaw = bmrRaw * ACTIVITY_FACTORS[p.activityLevel];
-  const requestedAdjustment = p.goal === 'maintain' ? 0 : ADJUSTMENTS[p.goal][p.pace!];
+  const rateKcal = (rate: number) => p.currentWeightKg * rate / 100 * KCAL_PER_KG / 7;
+  const requestedAdjustment = p.goal === 'maintain' ? 0
+    : focus === 'recomp' ? -Math.min(tdeeRaw * RECOMP_MAX_DEFICIT_SHARE, rateKcal(WEEKLY_RATE_PCT.recomp[p.pace!]))
+    : focus === 'muscle' ? rateKcal(WEEKLY_RATE_PCT.muscle[p.pace!])
+    : ADJUSTMENTS[p.goal][p.pace!];
   const minimum = Math.max(bmrRaw, p.biologicalSex === 'male' ? 1500 : 1200);
   const targetRaw = Math.max(minimum, tdeeRaw + requestedAdjustment);
   const calorieTarget = Math.round(targetRaw);
@@ -32,7 +59,11 @@ export function calculateNutritionPlan(p: Profile): NutritionPlan {
   }
 
   const proteinRate = ({ balanced: 1.6, high_protein: 2.2, low_carb: 1.8, keto: 1.6, vegetarian: 1.8, vegan: 2.0 } as const)[p.dietStyle];
-  const proteinWanted = Math.round(proteinRate * refWeight);
+  // Rekomposition im Defizit: 2,3–3,1 g/kg Magermasse (Helms et al. 2014) bzw. ohne Körperfettwert 2,2 g/kg
+  // (obere Grenze nach Morton et al. 2018, BJSM). Muskelaufbau: 2,0 g/kg (Mitte von 1,6–2,2).
+  const focusProtein = focus === 'recomp' ? (lean !== null ? Math.round(2.6 * lean) : Math.round(2.2 * refWeight))
+    : focus === 'muscle' ? Math.round(2.0 * refWeight) : 0;
+  const proteinWanted = Math.max(Math.round(proteinRate * refWeight), focusProtein);
   let proteinG: number;
   let carbsG: number;
   let fatG: number;
@@ -75,6 +106,13 @@ export function validateProfile(p: Profile): string | null {
   if (!Number.isFinite(p.heightCm) || p.heightCm < 100 || p.heightCm > 250) return 'Bitte gib eine Größe zwischen 100 und 250 cm ein.';
   if (!Number.isFinite(p.currentWeightKg) || p.currentWeightKg < 30 || p.currentWeightKg > 400) return 'Bitte gib ein Gewicht zwischen 30 und 400 kg ein.';
   if (!['lose', 'maintain', 'gain'].includes(p.goal)) return 'Bitte wähle ein Ziel aus.';
+  const focus = p.focus ?? 'standard';
+  if (!['standard', 'recomp', 'muscle'].includes(focus)) return 'Bitte wähle ein Ziel aus.';
+  if (focus === 'recomp' && p.goal !== 'lose') return 'Rekomposition bedeutet hier: Gewicht senken bei Muskelaufbau.';
+  if (focus === 'muscle' && p.goal !== 'gain') return 'Muskelaufbau ist hier mit einem kleinen Überschuss verbunden.';
+  if (p.bodyFatPct != null && (!Number.isFinite(p.bodyFatPct) || p.bodyFatPct < 3 || p.bodyFatPct > 60)) return 'Bitte gib einen Körperfettanteil zwischen 3 und 60 % ein oder lass das Feld leer.';
+  if (p.strengthDaysPerWeek != null && (!Number.isInteger(p.strengthDaysPerWeek) || p.strengthDaysPerWeek < 0 || p.strengthDaysPerWeek > 7)) return 'Bitte wähle 0 bis 7 Trainingstage.';
+  if (p.trainingExperience != null && !['none', 'beginner', 'intermediate', 'advanced'].includes(p.trainingExperience)) return 'Bitte wähle deine Trainingserfahrung.';
   if (p.goal !== 'maintain') {
     if (p.targetWeightKg === null || !Number.isFinite(p.targetWeightKg) || p.targetWeightKg < 30 || p.targetWeightKg > 400) return 'Bitte gib ein Zielgewicht zwischen 30 und 400 kg ein.';
     if (p.goal === 'lose' && p.targetWeightKg >= p.currentWeightKg) return 'Zum Abnehmen muss dein Zielgewicht unter deinem aktuellen Gewicht liegen.';

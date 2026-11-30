@@ -8,7 +8,7 @@ import { MEALS } from '../domain/dashboard';
 import { applyEntryEdit, entryToEditDraft, previewEditedNutrition, validateEntryEdit, type EntryEditDraft } from '../domain/entryEdit';
 import type { DiaryEntry } from '../domain/types';
 import { useAppTheme } from '../theme/ThemeProvider';
-import { Heading, Muted, Screen, Surface } from '../components/UI';
+import { Heading, Muted, Screen, Surface, RoundButton, Chip } from '../components/UI';
 
 const fields: { key: 'kcal100' | 'carbs100' | 'protein100' | 'fat100'; label: string; unit: string }[] = [
   { key: 'kcal100', label: 'Kalorien', unit: 'kcal' },
@@ -64,7 +64,7 @@ export default function EntryEditScreen() {
   }
   function field(label: string, value: string, onChange: (s: string) => void, numeric = false, suffix = '') {
     return <View style={{ gap: 7, flex: 1 }}>
-      <Text style={{ color: palette.muted, fontSize: 13, fontWeight: '700' }}>{label}</Text>
+      <Text style={{ color: palette.muted, fontSize: 13, fontWeight: '600' }}>{label}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 15, borderWidth: 1,
         borderColor: palette.border, backgroundColor: palette.surface2, paddingHorizontal: 14, minHeight: 52 }}>
         <TextInput value={value} onChangeText={onChange} accessibilityLabel={label}
@@ -77,18 +77,14 @@ export default function EntryEditScreen() {
   return <Screen>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 19, paddingTop: 20, paddingBottom: 45 }}>
-        <Pressable accessibilityRole="button" onPress={() => router.back()}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 8 }}>
-          <Ionicons name="chevron-back" size={20} color={palette.muted} />
-          <Text style={{ color: palette.muted, fontWeight: '700' }}>Zurück</Text>
-        </Pressable>
+        <RoundButton icon="chevron-back" label="Zurück" onPress={() => router.back()} />
         <Heading size={30}>Eintrag bearbeiten</Heading>
         <Muted>Nur dieser Tagebucheintrag wird angepasst. Die Lebensmittel-Datenbank und andere Tage bleiben unverändert.</Muted>
         {loading ? <ActivityIndicator color={palette.primary} /> : draft ? <>
           <Surface style={{ gap: 17 }}>
             {field('Lebensmittelname', draft.name, v => change('name', v))}
             {field('Portion', draft.portion, v => change('portion', v), true, 'g')}
-            <Text style={{ fontSize: 15, fontWeight: '800', color: palette.text }}>Nährwerte pro 100 g</Text>
+            <Text style={{ fontSize: 15, fontWeight: '600', color: palette.text }}>Nährwerte pro 100 g</Text>
             <Muted style={{ fontSize: 12 }}>Aus dem damaligen Eintrag abgeleitet. Du kannst die Angaben korrigieren.</Muted>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               {fields.slice(0, 2).map(f => <React.Fragment key={f.key}>
@@ -102,26 +98,21 @@ export default function EntryEditScreen() {
             </View>
           </Surface>
           <Surface style={{ gap: 13 }}>
-            <Text style={{ color: palette.text, fontWeight: '800' }}>Mahlzeit</Text>
+            <Text style={{ color: palette.text, fontWeight: '600' }}>Mahlzeit</Text>
             <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-              {MEALS.map(m => <Pressable key={m.id} accessibilityRole="radio" accessibilityState={{ checked: draft.meal === m.id }}
-                onPress={() => change('meal', m.id)} style={{ borderWidth: 1, borderColor: draft.meal === m.id ? palette.primary : palette.border,
-                  backgroundColor: draft.meal === m.id ? palette.primarySoft : palette.surface2,
-                  borderRadius: 14, paddingVertical: 12, paddingHorizontal: 13 }}>
-                <Text style={{ color: palette.text, fontWeight: '700' }}>{m.label}</Text>
-              </Pressable>)}
+              {MEALS.map(m => <Chip key={m.id} label={m.label} selected={draft.meal === m.id} onPress={() => change('meal', m.id)} />)}
             </View>
           </Surface>
           <Surface style={{ gap: 9, backgroundColor: palette.surface2 }}>
-            <Text style={{ color: palette.muted, fontWeight: '700', fontSize: 12 }}>AKTUALISIERTE PORTION</Text>
-            <Text style={{ color: palette.text, fontSize: 31, fontWeight: '800' }}>{preview ? Math.round(preview.kcal) : '—'} <Text style={{ fontSize: 14 }}>kcal</Text></Text>
+            <Text style={{ color: palette.muted, fontWeight: '600', fontSize: 12 }}>AKTUALISIERTE PORTION</Text>
+            <Text style={{ color: palette.text, fontSize: 31, fontWeight: '400' }}>{preview ? Math.round(preview.kcal) : '—'} <Text style={{ fontSize: 14 }}>kcal</Text></Text>
             <Muted>KH {preview?.carbsG ?? '—'} g · Eiweiß {preview?.proteinG ?? '—'} g · Fett {preview?.fatG ?? '—'} g</Muted>
           </Surface>
           {error ? <Text accessibilityRole="alert" style={{ color: palette.danger }}>{error}</Text> : null}
           <Pressable accessibilityRole="button" disabled={saving} onPress={save}
-            style={{ backgroundColor: palette.primary, minHeight: 56, borderRadius: 18, opacity: saving ? 0.6 : 1,
+            style={{ backgroundColor: palette.primary, minHeight: 56, borderRadius: 999, opacity: saving ? 0.6 : 1,
               alignItems: 'center', justifyContent: 'center' }}>
-            {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 16 }}>Änderungen speichern</Text>}
+            {saving ? <ActivityIndicator color={palette.onPrimary} /> : <Text style={{ color: palette.onPrimary, fontWeight: '600', fontSize: 16 }}>Änderungen speichern</Text>}
           </Pressable>
         </> : <Surface><Text accessibilityRole="alert" style={{ color: palette.danger }}>{error || 'Eintrag nicht verfügbar.'}</Text></Surface>}
       </ScrollView>

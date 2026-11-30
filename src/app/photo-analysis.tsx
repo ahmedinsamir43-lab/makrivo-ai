@@ -5,8 +5,9 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Screen, Heading, Muted, Surface } from '../components/UI';
+import { Screen, Heading, Muted, Surface, EntryDateNote, RoundButton, Chip } from '../components/UI';
 import { MEALS } from '../domain/dashboard';
+import { entryDateFromParam } from '../domain/history';
 import type { Meal, Profile } from '../domain/types';
 import { getProfile, saveVisionItems } from '../db/repositories';
 import { analyzeFoodPhoto } from '../services/visionClient';
@@ -22,7 +23,7 @@ const fields = [
 export default function PhotoAnalysisScreen() {
   const router = useRouter();
   const db = useSQLiteContext();
-  const { meal: mealParam } = useLocalSearchParams<{ meal?: string }>();
+  const { meal: mealParam, date: dateParam } = useLocalSearchParams<{ meal?: string; date?: string }>();
   const { palette } = useAppTheme();
   const [meal, setMeal] = useState<Meal>(MEALS.some(m => m.id === mealParam) ? mealParam as Meal : 'snacks');
   const [photo, setPhoto] = useState<{ uri: string; width: number; height: number } | null>(null);
@@ -88,9 +89,10 @@ export default function PhotoAnalysisScreen() {
     if (busy) return;
     setBusy('saving'); setError('');
     try {
-      const pairs = prepareVisionEntries(drafts, meal, new Date(), () => `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 14)}`);
+      const now = new Date();
+      const pairs = prepareVisionEntries(drafts, meal, now, () => `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 14)}`, entryDateFromParam(dateParam, now));
       await saveVisionItems(db, pairs);
-      router.replace('/(tabs)');
+      router.replace({ pathname: '/(tabs)', params: { date: entryDateFromParam(dateParam) } });
     } catch (e) { setError(`Speichern fehlgeschlagen: ${(e as Error).message}`); }
     finally { setBusy(null); }
   }
@@ -99,37 +101,36 @@ export default function PhotoAnalysisScreen() {
   return <Screen>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 17, paddingBottom: 65, gap: 17 }}>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" style={{ flexDirection: 'row', gap: 6, paddingVertical: 7, alignItems: 'center', alignSelf: 'flex-start' }}>
-          <Ionicons name="chevron-back" size={21} color={palette.muted} /><Text style={{ color: palette.muted, fontWeight: '600' }}>Zurück</Text>
-        </Pressable>
+        <RoundButton icon="chevron-back" label="Zurück" onPress={() => router.back()} />
         <View style={{ gap: 8 }}>
-          <Text style={{ color: '#80AAFF', letterSpacing: 1.5, fontSize: 12, fontWeight: '800' }}>KI-ERNÄHRUNGSANALYSE</Text>
+          <Text style={{ color: palette.primary, letterSpacing: 1.5, fontSize: 12, fontWeight: '600' }}>KI-ERNÄHRUNGSANALYSE</Text>
           <Heading size={30}>Mahlzeit fotografieren</Heading>
+          <EntryDateNote date={entryDateFromParam(dateParam)} />
           <Muted>Foto aufnehmen oder auswählen. Die KI schätzt Lebensmittel, Portionen und Nährwerte – du kontrollierst jedes Ergebnis.</Muted>
         </View>
         <Surface style={{ gap: 15, alignItems: 'center', paddingVertical: 24, backgroundColor: palette.surface2 }}>
           {photo ? <Image source={{ uri: photo.uri }} resizeMode="cover" style={{ width: '100%', height: 204, borderRadius: 16 }} />
             : <View style={{ width: 84, height: 84, borderRadius: 28, backgroundColor: palette.primarySoft, justifyContent: 'center', alignItems: 'center' }}>
-              <Ionicons name="camera-outline" size={38} color="#8FB4FF" />
+              <Ionicons name="camera-outline" size={38} color={palette.primary} />
             </View>}
-          <Text style={{ color: palette.text, fontSize: 17, fontWeight: '800' }}>{photo ? 'Dein ausgewähltes Foto' : 'Foto deiner Mahlzeit'}</Text>
+          <Text style={{ color: palette.text, fontSize: 17, fontWeight: '600' }}>{photo ? 'Dein ausgewähltes Foto' : 'Foto deiner Mahlzeit'}</Text>
           <View style={{ flexDirection: 'row', gap: 9 }}>
             {([['camera', 'Kamera', 'camera-outline'], ['gallery', 'Galerie', 'images-outline']] as const).map(([source, label, icon]) =>
               <Pressable key={source} disabled={!!busy} accessibilityRole="button" onPress={() => { void choose(source); }}
                 style={{ backgroundColor: palette.primarySoft, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 14, flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-                <Ionicons name={icon} color="#A1C0FF" size={19} /><Text style={{ color: palette.text, fontWeight: '700' }}>{label}</Text>
+                <Ionicons name={icon} color={palette.primary} size={19} /><Text style={{ color: palette.text, fontWeight: '600' }}>{label}</Text>
               </Pressable>)}
           </View>
         </Surface>
         {photo && !analyzed ? <Surface style={{ gap: 12 }}>
-          <Text style={{ color: palette.text, fontWeight: '700' }}>Privater Proxy-Zugangscode</Text>
+          <Text style={{ color: palette.text, fontWeight: '600' }}>Privater Proxy-Zugangscode</Text>
           <TextInput accessibilityLabel="Proxy-Zugangscode" secureTextEntry autoCapitalize="none" autoCorrect={false}
             value={accessToken} onChangeText={setAccessToken} placeholder="Zugangscode eingeben" placeholderTextColor={palette.subtle}
-            style={{ minHeight: 53, backgroundColor: palette.surface2, borderRadius: 14, paddingHorizontal: 15, color: palette.text, borderWidth: 1, borderColor: palette.border }} />
+            style={{ minHeight: 53, backgroundColor: palette.surface2, borderRadius: 14, paddingHorizontal: 15, color: palette.text, borderWidth: 0 }} />
           <Muted style={{ fontSize: 12 }}>Wird nur in diesem Bildschirm gehalten und nicht gespeichert. Bei „Analysieren“ wird das komprimierte Foto an deinen Proxy und Claude übertragen.</Muted>
           <Pressable disabled={!!busy} onPress={() => { void analyze(); }} accessibilityRole="button"
-            style={{ backgroundColor: palette.primary, padding: 17, borderRadius: 16, alignItems: 'center', opacity: busy ? 0.5 : 1 }}>
-            <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 16 }}>Mit KI analysieren</Text>
+            style={{ backgroundColor: palette.primary, padding: 17, borderRadius: 999, alignItems: 'center', opacity: busy ? 0.5 : 1 }}>
+            <Text style={{ color: palette.onPrimary, fontWeight: '600', fontSize: 16 }}>Mit KI analysieren</Text>
           </Pressable>
         </Surface> : null}
         {busy ? <View style={{ flexDirection: 'row', gap: 11, alignItems: 'center' }}><ActivityIndicator color={palette.primary} />
@@ -139,44 +140,41 @@ export default function PhotoAnalysisScreen() {
           <View style={{ gap: 5 }}><Heading size={22}>Deine erkannten Lebensmittel</Heading>
             <Muted>Alle Werte sind Schätzungen und können bearbeitet werden. Tippe auf die Grammzahl, um die Makros proportional anzupassen.</Muted></View>
           {profile?.exclusionsNote ? <Surface style={{ borderColor: palette.fat, gap: 6 }}>
-            <Text style={{ color: palette.fat, fontWeight: '800' }}>Ernährungshinweis prüfen</Text>
+            <Text style={{ color: palette.fat, fontWeight: '600' }}>Ernährungshinweis prüfen</Text>
             <Muted>{profile.exclusionsNote}</Muted>
             <Muted style={{ fontSize: 12 }}>Ein Foto kann keine Allergene oder Zutaten sicher ausschließen. Im Zweifel nicht übernehmen.</Muted>
           </Surface> : null}
           {drafts.map((d, index) => <Surface key={d.key} style={{ gap: 13, opacity: d.selected ? 1 : 0.65 }}>
             <Pressable onPress={() => updateDraft(d.key, 'selected', !d.selected)} accessibilityRole="checkbox" accessibilityState={{ checked: d.selected }}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
-              <Ionicons name={d.selected ? 'checkbox' : 'square-outline'} size={23} color={palette.primary === '#2563EB' ? '#7BA8FF' : palette.primary} />
-              <Text style={{ color: palette.text, fontWeight: '800', fontSize: 16, flex: 1 }}>Lebensmittel {index + 1}</Text>
-              <Text style={{ color: d.confidence < LOW_CONFIDENCE ? palette.fat : palette.muted, fontSize: 12, fontWeight: '700' }}>
+              <Ionicons name={d.selected ? 'checkbox' : 'square-outline'} size={23} color={palette.primary} />
+              <Text style={{ color: palette.text, fontWeight: '600', fontSize: 16, flex: 1 }}>Lebensmittel {index + 1}</Text>
+              <Text style={{ color: d.confidence < LOW_CONFIDENCE ? palette.fat : palette.muted, fontSize: 12, fontWeight: '600' }}>
                 {d.confidence < LOW_CONFIDENCE ? 'Unsichere Schätzung' : 'KI-Schätzung'} · {Math.round(d.confidence * 100)} %
               </Text>
             </Pressable>
             <TextInput accessibilityLabel={`Name Lebensmittel ${index + 1}`} value={d.name} onChangeText={v => updateDraft(d.key, 'name', v)}
-              maxLength={120} style={{ borderRadius: 13, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface2, minHeight: 49, paddingHorizontal: 13, color: palette.text, fontSize: 16 }} />
+              maxLength={120} style={{ borderRadius: 13, borderWidth: 0, backgroundColor: palette.surface2, minHeight: 49, paddingHorizontal: 13, color: palette.text, fontSize: 16 }} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
               {fields.map(([field, label, suffix]) => <View key={field} style={{ width: field === 'grams' ? '100%' : '47%', gap: 6 }}>
                 <Text style={{ color: palette.muted, fontSize: 12, fontWeight: '600' }}>{label} ({suffix})</Text>
                 <TextInput accessibilityLabel={`${label} Lebensmittel ${index + 1}`} keyboardType="decimal-pad"
                   value={d[field]} onChangeText={v => updateDraft(d.key, field, v)}
-                  style={{ borderRadius: 12, minHeight: 48, borderWidth: 1, borderColor: palette.border, color: palette.text, fontWeight: '700', fontSize: 16, paddingHorizontal: 13, backgroundColor: palette.surface2 }} />
+                  style={{ borderRadius: 12, minHeight: 48, borderWidth: 0, color: palette.text, fontWeight: '600', fontSize: 16, paddingHorizontal: 13, backgroundColor: palette.surface2 }} />
               </View>)}
             </View>
           </Surface>)}
           <Surface style={{ backgroundColor: palette.surface2, gap: 11 }}>
-            <Text style={{ color: palette.muted, letterSpacing: 1.2, fontSize: 11, fontWeight: '800' }}>GESAMTSCHÄTZUNG</Text>
+            <Text style={{ color: palette.muted, letterSpacing: 1.2, fontSize: 11, fontWeight: '600' }}>GESAMTSCHÄTZUNG</Text>
             <Heading size={31}>{Math.round(totals.kcal)} kcal</Heading>
             <Muted>{Math.round(totals.carbsG)} g Kohlenhydrate · {Math.round(totals.proteinG)} g Eiweiß · {Math.round(totals.fatG)} g Fett</Muted>
           </Surface>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {MEALS.map(m => <Pressable key={m.id} onPress={() => setMeal(m.id)} accessibilityRole="radio" accessibilityState={{ checked: meal === m.id }}
-              style={{ borderRadius: 12, paddingHorizontal: 13, paddingVertical: 11, backgroundColor: meal === m.id ? palette.primarySoft : palette.surface, borderWidth: 1, borderColor: meal === m.id ? palette.primary : palette.border }}>
-              <Text style={{ color: palette.text, fontSize: 12, fontWeight: '700' }}>{m.label}</Text>
-            </Pressable>)}
+            {MEALS.map(m => <Chip key={m.id} label={m.label} selected={meal === m.id} onPress={() => setMeal(m.id)} />)}
           </View>
           <Pressable disabled={!!busy} onPress={confirm} accessibilityRole="button"
-            style={{ backgroundColor: palette.primary, minHeight: 56, justifyContent: 'center', alignItems: 'center', borderRadius: 17, opacity: busy ? 0.6 : 1 }}>
-            <Text style={{ color: 'white', fontSize: 16, fontWeight: '800' }}>Geprüfte Lebensmittel übernehmen</Text>
+            style={{ backgroundColor: palette.primary, minHeight: 56, justifyContent: 'center', alignItems: 'center', borderRadius: 999, opacity: busy ? 0.6 : 1 }}>
+            <Text style={{ color: 'white', fontSize: 16, fontWeight: '600' }}>Geprüfte Lebensmittel übernehmen</Text>
           </Pressable>
         </> : null}
       </ScrollView>

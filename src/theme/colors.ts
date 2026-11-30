@@ -1,18 +1,25 @@
 export type ThemeMode = 'dark' | 'light';
 
+/**
+ * Design-Richtung: tiefschwarzer Grund, weiche anthrazitfarbene Kacheln,
+ * Lime als Hauptakzent (aktive Pillen, Buttons, Kurve, Highlights) – wie die Highlights in Design 1.
+ * Vorlage: docs/design-reference/01-nutrition-tracker-dark.png
+ */
 export const colors = {
   dark: {
-    background: '#090B10', surface: '#151922', surface2: '#1B202C',
-    border: '#2B303B', text: '#F7F8FA', muted: '#A4ACBA', subtle: '#727A89',
-    primary: '#2563EB', primarySoft: '#19315C', onPrimary: '#FFFFFF',
-    carbs: '#5AB7F6', protein: '#9A8CFF', fat: '#F7B77A',
-    success: '#4DD4A4', danger: '#FF7C85', tabBar: '#11151E',
+    background: '#050505', surface: '#161618', surface2: '#202023',
+    border: '#26262A', text: '#F5F5F5', muted: '#A1A1A6', subtle: '#6E6E73',
+    primary: '#C9E36A', primarySoft: '#2A3312', onPrimary: '#141A04',
+    accent: '#DDF29B',
+    carbs: '#7CC7FF', protein: '#B9A6FF', fat: '#FFC27A',
+    success: '#C9E36A', danger: '#FF6B6B', tabBar: '#0B0B0C',
   },
   light: {
-    background: '#F6F8FC', surface: '#FFFFFF', surface2: '#EEF2F9',
-    border: '#DDE2EC', text: '#111827', muted: '#5B6473', subtle: '#7B8697',
-    primary: '#2563EB', primarySoft: '#E4EDFF', onPrimary: '#FFFFFF',
-    carbs: '#1689CA', protein: '#7661E7', fat: '#D58A43',
-    success: '#14916B', danger: '#C7354D', tabBar: '#FFFFFF',
+    background: '#F4F5F5', surface: '#FFFFFF', surface2: '#ECEEEE',
+    border: '#E0E3E3', text: '#0B0B0C', muted: '#5C6166', subtle: '#80868B',
+    primary: '#4F6B0C', primarySoft: '#EAF3CF', onPrimary: '#FFFFFF',
+    accent: '#5F7A10',
+    carbs: '#1A7FC0', protein: '#6C55D9', fat: '#C4741F',
+    success: '#2E8B57', danger: '#C7354D', tabBar: '#FFFFFF',
   },
 } as const;

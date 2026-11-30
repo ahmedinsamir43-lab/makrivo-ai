@@ -74,3 +74,13 @@ export function periodBars(days: readonly DailyNutrition[], grouping: 1 | 7): Pe
   }
   return bars;
 }
+
+/**
+ * Zieltag für einen neuen Eintrag aus einem Routen-Parameter.
+ * Erlaubt Nachtragen für vergangene Tage (z. B. gestern nach Mitternacht),
+ * fällt aber bei fehlenden, ungültigen oder zukünftigen Daten auf heute zurück.
+ */
+export function entryDateFromParam(param: unknown, now: Date = new Date()): string {
+  const today = localDateKey(now);
+  return typeof param === 'string' && isDateKey(param) && param <= today ? param : today;
+}

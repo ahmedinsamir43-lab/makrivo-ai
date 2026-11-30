@@ -46,3 +46,19 @@ export function dayNutrition(entries: readonly DiaryEntry[]): NutritionValues {
 export function planIsAvailable(plan: NutritionPlan | null): boolean {
   return plan !== null && plan.dailyTargetKcal > 0;
 }
+
+/** Übliche Verteilung des Tagesbedarfs (Orientierung, keine medizinische Vorgabe). */
+export const MEAL_SHARE: Readonly<Record<Meal, number>> = { breakfast: 0.25, lunch: 0.35, dinner: 0.3, snacks: 0.1 };
+
+/**
+ * Empfohlene Spanne pro Mahlzeit wie in der Vorlage („Empfohlen: 400–500 kcal“):
+ * Anteil am Tagesziel ±10 %, auf 50 kcal gerundet. Ohne Ziel: null.
+ */
+export function mealRecommendation(meal: Meal, dailyTargetKcal: number | null): { min: number; max: number } | null {
+  if (dailyTargetKcal === null || !Number.isFinite(dailyTargetKcal) || dailyTargetKcal <= 0) return null;
+  const center = dailyTargetKcal * MEAL_SHARE[meal];
+  const round = (n: number) => Math.max(50, Math.round(n / 50) * 50);
+  const min = round(center * 0.9);
+  const max = Math.max(min + 50, round(center * 1.1));
+  return { min, max };
+}
