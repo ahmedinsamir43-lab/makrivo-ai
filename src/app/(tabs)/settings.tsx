@@ -9,6 +9,8 @@ import { useAppTheme } from '../../theme/ThemeProvider';
 import { getPlan, getProfile } from '../../db/repositories';
 import type { Profile, NutritionPlan } from '../../domain/types';
 
+const GOAL_LABEL: Record<string, string> = { recomp: 'Fett abbauen & Muskeln aufbauen', muscle: 'Muskeln aufbauen', lose: 'Abnehmen', maintain: 'Gewicht halten', gain: 'Zunehmen' };
+
 const SOURCES = [
   { title: 'Bundeslebensmittelschlüssel (BLS) 4.0', text: 'Herausgeber: Max Rubner-Institut, Karlsruhe (2025). Lizenz CC BY 4.0. In der App als Auszug (Energie, Makronährstoffe, Ballaststoffe, Zucker, Salz) mit gerundeten Werten.', url: 'https://www.blsdb.de' },
   { title: 'Open Food Facts', text: 'Produktdaten zu Barcodes. Lizenz Open Database License (ODbL).', url: 'https://world.openfoodfacts.org' },
@@ -29,7 +31,7 @@ export default function SettingsScreen() {
       <Heading size={32}>Profil</Heading>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         {profile ? <View style={{ width: 58, height: 58, borderRadius: 999, backgroundColor: palette.primary, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: palette.onPrimary, fontSize: 24, fontWeight: '600' }}>{profile.firstName.trim().charAt(0).toUpperCase()}</Text>
+          <Text style={{ color: palette.onPrimary, fontSize: 24, fontWeight: '400' }}>{profile.firstName.trim().charAt(0).toUpperCase()}</Text>
         </View> : <BrandMark size={58} />}
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={{ fontSize: 20, fontWeight: '500', color: palette.text }}>{profile ? profile.firstName : 'MAKRIVO AI'}</Text>
@@ -44,6 +46,17 @@ export default function SettingsScreen() {
               <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: palette.text, fontSize: 18 }}>{value}<Text style={{ color: palette.subtle, fontSize: 11 }}> {unit}</Text></Text>
             </View>)}
         </View>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/tips')}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: palette.surface, borderRadius: 22, padding: 16, opacity: pressed ? 0.85 : 1 })}>
+          <View style={{ width: 42, height: 42, borderRadius: 999, backgroundColor: palette.primary, alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name="bulb-outline" size={20} color={palette.onPrimary} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ color: palette.text, fontSize: 16, fontWeight: '500' }}>Tipps zu deinem Ziel</Text>
+            <Muted style={{ fontSize: 13 }}>{GOAL_LABEL[profile.focus === 'recomp' ? 'recomp' : profile.focus === 'muscle' ? 'muscle' : profile.goal]} · mit Studienquellen</Muted>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={palette.subtle} />
+        </Pressable>
         <PrimaryButton title="Profil und Ziele bearbeiten" icon="create-outline" onPress={() => router.push('/onboarding?edit=1')} />
       </> : <PrimaryButton title="Profil erstellen" icon="arrow-forward" onPress={() => router.push('/onboarding')} />}
       <Heading size={20}>Darstellung</Heading>
@@ -65,7 +78,7 @@ export default function SettingsScreen() {
       <Surface style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
         <Ionicons name="lock-closed-outline" size={22} color={palette.success} />
         <View style={{ flex: 1 }}>
-          <Text style={{ color: palette.text, fontSize: 15, fontWeight: '700' }}>Lokal auf deinem Smartphone</Text>
+          <Text style={{ color: palette.text, fontSize: 15, fontWeight: '600' }}>Lokal auf deinem Smartphone</Text>
           <Muted>Profil und Ernährungsplan werden in SQLite gespeichert. Es ist kein Cloud-Konto erforderlich.</Muted>
         </View>
       </Surface>

@@ -9,6 +9,7 @@ import { useAppTheme } from '../../theme/ThemeProvider';
 import { getPlan, getProfile, listEntries } from '../../db/repositories';
 import { localDateKey } from '../../domain/nutrition';
 import { entryDateFromParam } from '../../domain/history';
+import { coachingTips } from '../../domain/coaching';
 import { calorieStatus, dayNutrition, mealRecommendation, MEALS, summarizeMeals } from '../../domain/dashboard';
 import type { Meal, Profile, NutritionPlan, DiaryEntry } from '../../domain/types';
 
@@ -74,7 +75,7 @@ export default function TodayScreen() {
       <WeekStrip selected={day} onSelect={setDay} />
 
       {loadError ? <Surface style={{ gap: 10 }}>
-        <Text style={{ color: palette.danger, fontWeight: '700' }}>{loadError}</Text>
+        <Text style={{ color: palette.danger, fontWeight: '600' }}>{loadError}</Text>
         <Pressable accessibilityRole="button" onPress={() => setRefresh(x => x + 1)}><Text style={{ color: palette.primary }}>Erneut laden</Text></Pressable>
       </Surface> : null}
 
@@ -103,6 +104,20 @@ export default function TodayScreen() {
         <MacroTile label="Fett" current={today.fatG} target={plan?.fatG ?? null} color={palette.fat} />
       </View>
 
+      {profile && plan && isToday ? (() => {
+        const top = coachingTips(profile, plan)[0];
+        return <Pressable accessibilityRole="button" accessibilityLabel={`Tipp: ${top.title}. Alle Tipps öffnen`} onPress={() => router.push('/tips')}
+          style={({ pressed }) => ({ backgroundColor: palette.surface, borderRadius: 22, padding: 16, gap: 8, opacity: pressed ? 0.85 : 1 })}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text style={{ color: palette.text, fontWeight: '500', fontSize: 14 }}>Tipp für dein Ziel</Text>
+            <Ionicons name="bulb" size={18} color={palette.accent} />
+          </View>
+          <Text style={{ color: palette.text, fontSize: 18 }}>{top.title}</Text>
+          <Text numberOfLines={2} style={{ color: palette.muted, fontSize: 13, lineHeight: 19 }}>{top.body}</Text>
+          <Text style={{ color: palette.primary, fontSize: 13, fontWeight: '600' }}>Alle Tipps ansehen</Text>
+        </Pressable>;
+      })() : null}
+
       {plan && isToday ? <Pressable accessibilityRole="button" accessibilityLabel="Smarte Essensempfehlungen anzeigen"
         onPress={() => router.push('/recommendations')} style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
         <Surface style={{ gap: 10, backgroundColor: palette.primarySoft, borderColor: palette.primarySoft }}>
@@ -124,7 +139,7 @@ export default function TodayScreen() {
         <Text style={{ fontSize: 18, fontWeight: '600', color: palette.text }}>Deinen Plan erstellen</Text>
         <Muted>Berechne dein Kalorienziel und deine Makros in wenigen Schritten.</Muted>
         <Pressable accessibilityRole="button" onPress={() => router.push('/onboarding')}>
-          <Text style={{ color: palette.primary, fontWeight: '700' }}>Onboarding starten  ›</Text>
+          <Text style={{ color: palette.primary, fontWeight: '600' }}>Onboarding starten  ›</Text>
         </Pressable>
       </Surface> : null}
 

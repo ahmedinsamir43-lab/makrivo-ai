@@ -176,23 +176,23 @@ export default function InsightsScreen() {
       <Surface style={{ gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
           <Ionicons name="fitness-outline" size={22} color={palette.primary} />
-          <Text style={{ fontSize: 18, fontWeight: '800', color: palette.text }}>Gewichtsentwicklung</Text>
+          <Text style={{ fontSize: 18, fontWeight: '600', color: palette.text }}>Gewichtsentwicklung</Text>
         </View>
         <Muted style={{ fontSize: 12 }}>Messungen aus den letzten 365 Tagen.</Muted>
         <WeightTrend logs={weights} color={palette.primary} muted={palette.muted} />
         {latest ? <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-          <View><Muted>Letzte Messung</Muted><Text style={{ color: palette.text, fontWeight: '800', fontSize: 21 }}>{latest.weightKg.toLocaleString('de-DE')} kg</Text></View>
+          <View><Muted>Letzte Messung</Muted><Text style={{ color: palette.text, fontWeight: '600', fontSize: 21 }}>{latest.weightKg.toLocaleString('de-DE')} kg</Text></View>
           <View style={{ alignItems: 'flex-end' }}><Muted>Veränderung seit Beginn</Muted>
-            <Text style={{ color: palette.text, fontWeight: '800', fontSize: 21 }}>{delta === null ? '—' : `${delta > 0 ? '+' : ''}${delta.toLocaleString('de-DE')} kg`}</Text></View>
+            <Text style={{ color: palette.text, fontWeight: '600', fontSize: 21 }}>{delta === null ? '—' : `${delta > 0 ? '+' : ''}${delta.toLocaleString('de-DE')} kg`}</Text></View>
         </View> : null}
         {profile?.targetWeightKg != null ? <Muted>Zielgewicht: {profile.targetWeightKg.toLocaleString('de-DE')} kg</Muted> : null}
-        <Text style={{ color: palette.text, fontWeight: '800', fontSize: 15 }}>Gewicht eintragen</Text>
+        <Text style={{ color: palette.text, fontWeight: '600', fontSize: 15 }}>Gewicht eintragen</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: 14, padding: 9, backgroundColor: palette.surface2 }}>
           <Pressable accessibilityRole="button" accessibilityLabel="Vortag für Gewicht" onPress={() => setLogDate(d => changeDay(d, -1))} style={{ padding: 9 }}>
             <Ionicons name="chevron-back" size={20} color={palette.text} />
           </Pressable>
           <View style={{ alignItems: 'center', gap: 3 }}>
-            <Text style={{ color: palette.text, fontWeight: '700' }}>{logDate.split('-').reverse().join('.')}</Text>
+            <Text style={{ color: palette.text, fontWeight: '600' }}>{logDate.split('-').reverse().join('.')}</Text>
             <Pressable accessibilityRole="button" onPress={() => setLogDate(localDateKey(new Date()))}><Text style={{ color: palette.primary, fontSize: 12 }}>Heute wählen</Text></Pressable>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel="Folgetag für Gewicht" disabled={logDate === localDateKey(new Date())}
@@ -204,15 +204,15 @@ export default function InsightsScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <TextInput accessibilityLabel="Gewicht in Kilogramm" value={weightValue} onChangeText={setWeightValue}
             placeholder="z. B. 93,5" placeholderTextColor={palette.subtle} keyboardType="decimal-pad" maxLength={7}
-            style={{ backgroundColor: palette.surface2, borderColor: palette.border, borderWidth: 1, borderRadius: 14,
+            style={{ backgroundColor: palette.surface2, borderWidth: 0, borderRadius: 14,
               padding: 14, flex: 1, fontSize: 17, color: palette.text }} />
           <Pressable accessibilityRole="button" disabled={saving} onPress={saveWeight} style={{ paddingVertical: 16, paddingHorizontal: 18,
             backgroundColor: palette.primary, borderRadius: 14, opacity: saving ? 0.5 : 1 }}>
-            <Text style={{ color: palette.onPrimary, fontWeight: '800' }}>Speichern</Text>
+            <Text style={{ color: palette.onPrimary, fontWeight: '600' }}>Speichern</Text>
           </Pressable>
         </View>
         {weightForDate ? <Pressable accessibilityRole="button" onPress={confirmDeleteWeight} style={{ alignSelf: 'flex-start', padding: 6 }}>
-          <Text style={{ color: palette.danger, fontWeight: '700', fontSize: 13 }}>Diese Messung löschen</Text>
+          <Text style={{ color: palette.danger, fontWeight: '600', fontSize: 13 }}>Diese Messung löschen</Text>
         </Pressable> : null}
         <Muted style={{ fontSize: 12 }}>Eine Messung ändert deinen Kalorienplan nicht automatisch. Dein Berechnungsgewicht kannst du unter Einstellungen → Profil ändern und den Plan neu berechnen.</Muted>
       </Surface>

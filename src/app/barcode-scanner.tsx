@@ -4,7 +4,7 @@ import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'ex
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Screen, Surface, Muted, Heading, PrimaryButton, EntryDateNote, RoundButton } from '../components/UI';
+import { Screen, Surface, Muted, Heading, PrimaryButton, EntryDateNote, RoundButton, Chip } from '../components/UI';
 import { useAppTheme } from '../theme/ThemeProvider';
 import { normalizeBarcode, type BarcodeKind } from '../domain/barcodes';
 import { scaleNutrition } from '../domain/nutrition';
@@ -147,7 +147,7 @@ export default function BarcodeScannerScreen() {
         {!result && !working ? <Surface style={{ gap: 14, padding: 14 }}>
           {!isFocused ? <ActivityIndicator color={palette.primary} /> : !permission ? <ActivityIndicator color={palette.primary} /> : !permission.granted ? <View style={{ gap: 12, paddingVertical: 22, alignItems: 'center' }}>
             <Ionicons name="camera-outline" size={42} color={palette.muted} />
-            <Text style={{ color: palette.text, textAlign: 'center', fontWeight: '700' }}>Kamerazugriff benötigt</Text>
+            <Text style={{ color: palette.text, textAlign: 'center', fontWeight: '600' }}>Kamerazugriff benötigt</Text>
             <Muted style={{ textAlign: 'center' }}>Erlaubnis erteilen, damit du Produktbarcodes scannen kannst. Alternativ den Code unten eingeben.</Muted>
             <PrimaryButton title="Kamera erlauben" icon="camera-outline" onPress={() => { void requestPermission(); }} />
           </View> : <View style={{ gap: 9 }}>
@@ -169,8 +169,8 @@ export default function BarcodeScannerScreen() {
         </Surface> : null}
 
         {!result && !working ? <Surface style={{ gap: 10 }}>
-          <Text style={{ color: palette.text, fontWeight: '700' }}>Barcode manuell eingeben</Text>
-          <View style={{ backgroundColor: palette.surface2, borderWidth: 1, borderColor: palette.border, borderRadius: 14, paddingHorizontal: 14 }}>
+          <Text style={{ color: palette.text, fontWeight: '600' }}>Barcode manuell eingeben</Text>
+          <View style={{ backgroundColor: palette.surface2, borderWidth: 0, borderRadius: 14, paddingHorizontal: 14 }}>
             <TextInput accessibilityLabel="Barcodeziffern" value={manualCode} onChangeText={setManualCode} keyboardType="number-pad" maxLength={13}
               placeholder="z. B. 4006381333931" placeholderTextColor={palette.subtle}
               style={{ minHeight: 53, color: palette.text, fontSize: 17 }} />
@@ -180,27 +180,27 @@ export default function BarcodeScannerScreen() {
 
         {result?.kind === 'found' && food && <>
           <Surface style={{ gap: 14, backgroundColor: palette.surface2 }}>
-            <Text style={{ color: palette.primary, fontSize: 12, fontWeight: '800', letterSpacing: 1 }}>PRODUKT GEFUNDEN</Text>
+            <Text style={{ color: palette.primary, fontSize: 12, fontWeight: '600', letterSpacing: 1 }}>PRODUKT GEFUNDEN</Text>
             <Heading size={23}>{food.name}</Heading>
             {food.brand ? <Muted>{food.brand}</Muted> : null}
             <Muted>{food.barcode} · {food.source === 'off' ? OFF_ATTRIBUTION : 'Lokal gespeichertes Produkt'}</Muted>
             <View style={{ borderTopWidth: 1, borderColor: palette.border, paddingTop: 13, gap: 10 }}>
-              <Text style={{ fontWeight: '800', fontSize: 16, color: palette.text }}>Portion in Gramm</Text>
+              <Text style={{ fontWeight: '600', fontSize: 16, color: palette.text }}>Portion in Gramm</Text>
               <TextInput value={portion} onChangeText={setPortion} accessibilityLabel="Portionsgröße in Gramm" keyboardType="decimal-pad" maxLength={9}
-                style={{ backgroundColor: palette.surface, color: palette.text, fontSize: 21, fontWeight: '700', borderColor: palette.border, borderWidth: 1, borderRadius: 15, padding: 14 }} />
+                style={{ backgroundColor: palette.surface, color: palette.text, fontSize: 21, fontWeight: '600', borderWidth: 0, borderRadius: 15, padding: 14 }} />
               {!validPortion ? <Text style={{ color: palette.danger }}>Bitte 0,1 bis 5.000 g eingeben.</Text> : null}
               <Text style={{ color: palette.muted, fontSize: 12 }}>Angaben je 100 g (bzw. bei Getränken Verpackungsangaben prüfen)</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>
                 {([['Kalorien', nutrition?.kcal, 'kcal'], ['Kohlenhydrate', nutrition?.carbsG, 'g'], ['Eiweiß', nutrition?.proteinG, 'g'], ['Fett', nutrition?.fatG, 'g']] as const).map(([label, value, suffix]) =>
                   <View key={label} style={{ backgroundColor: palette.surface, borderRadius: 14, padding: 12, minWidth: '46%', flexGrow: 1, gap: 4 }}>
-                    <Muted style={{ fontSize: 12 }}>{label}</Muted><Text style={{ color: palette.text, fontWeight: '800', fontSize: 20 }}>{value ?? '—'} {suffix}</Text>
+                    <Muted style={{ fontSize: 12 }}>{label}</Muted><Text style={{ color: palette.text, fontWeight: '600', fontSize: 20 }}>{value ?? '—'} {suffix}</Text>
                   </View>)}
               </View>
             </View>
           </Surface>
           {exclusions.length || allergens || profile?.exclusionsNote ? <Surface style={{ gap: 8, borderColor: palette.fat }}>
-            <Text style={{ color: palette.text, fontWeight: '700' }}>Zutaten und Verträglichkeit prüfen</Text>
-            {exclusions.length ? <Text style={{ color: palette.danger, fontWeight: '700' }}>Möglicher Treffer deiner Ausschlüsse: {exclusions.join(', ')}</Text> : null}
+            <Text style={{ color: palette.text, fontWeight: '600' }}>Zutaten und Verträglichkeit prüfen</Text>
+            {exclusions.length ? <Text style={{ color: palette.danger, fontWeight: '600' }}>Möglicher Treffer deiner Ausschlüsse: {exclusions.join(', ')}</Text> : null}
             {allergens ? <Muted>Gemeldete Allergene: {allergens}</Muted> : null}
             {profile?.exclusionsNote ? <Muted>Deine Notiz: {profile.exclusionsNote}</Muted> : null}
             <Muted style={{ fontSize: 12 }}>Automatische Worttreffer sind keine verlässliche Allergenprüfung. Bitte Verpackung kontrollieren.</Muted>
@@ -208,15 +208,12 @@ export default function BarcodeScannerScreen() {
           <View style={{ gap: 10 }}>
             <Heading size={17}>Welche Mahlzeit?</Heading>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {MEALS.map(m => <Pressable accessibilityRole="radio" accessibilityState={{ checked: meal === m.id }} key={m.id} onPress={() => setMeal(m.id)}
-                style={{ borderRadius: 13, padding: 11, borderWidth: 1, borderColor: meal === m.id ? palette.primary : palette.border, backgroundColor: meal === m.id ? palette.primarySoft : palette.surface }}>
-                <Text style={{ color: palette.text, fontWeight: '700' }}>{m.label}</Text>
-              </Pressable>)}
+              {MEALS.map(m => <Chip key={m.id} label={m.label} selected={meal === m.id} onPress={() => setMeal(m.id)} />)}
             </View>
           </View>
           <PrimaryButton title={saving ? 'Wird gespeichert …' : 'Bestätigen & hinzufügen'} icon="checkmark-circle-outline" onPress={() => { if (!saving) void save(); }} />
           <Pressable onPress={editManually} accessibilityRole="button" style={{ padding: 9, alignSelf: 'center' }}>
-            <Text style={{ color: palette.primary, fontWeight: '700' }}>Nährwerte korrigieren</Text>
+            <Text style={{ color: palette.primary, fontWeight: '600' }}>Nährwerte korrigieren</Text>
           </Pressable>
         </>}
 
@@ -235,7 +232,7 @@ export default function BarcodeScannerScreen() {
 
         <Surface style={{ gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ color: palette.text, fontSize: 16, fontWeight: '800' }}>Offline-Warteschlange</Text>
+            <Text style={{ color: palette.text, fontSize: 16, fontWeight: '600' }}>Offline-Warteschlange</Text>
             <Text style={{ color: palette.muted }}>{pending.length} offen</Text>
           </View>
           <Muted style={{ fontSize: 12 }}>Gespeicherte Barcodes werden später nachgeladen. Gefundene Produkte landen zunächst nur in deiner lokalen Produktliste.</Muted>

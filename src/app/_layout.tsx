@@ -21,6 +21,7 @@ function RootNavigator() {
       <Stack.Screen name="photo-analysis" />
       <Stack.Screen name="recommendations" />
       <Stack.Screen name="entry-edit" />
+      <Stack.Screen name="tips" />
       <Stack.Screen name="(tabs)" />
     </Stack>
   </>;

@@ -3,7 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Screen, Heading, Muted, PrimaryButton, Surface, EntryDateNote, RoundButton } from '../components/UI';
+import { Screen, Heading, Muted, PrimaryButton, Surface, EntryDateNote, RoundButton, Chip } from '../components/UI';
 import { MEALS } from '../domain/dashboard';
 import { manualNutritionPer100g, parseDecimal, validateManualFood, type ManualFoodDraft } from '../domain/manualEntry';
 import { scaleNutrition } from '../domain/nutrition';
@@ -91,8 +91,8 @@ export default function FoodEntryScreen() {
   function formField(label: string, field: keyof ManualFoodDraft, suffix: string, placeholder: string) {
     const numeric = field !== 'name';
     return <View style={{ gap: 7, flex: 1 }}>
-      <Text style={{ color: palette.muted, fontWeight: '700', fontSize: 13 }}>{label}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: palette.surface2, borderColor: palette.border, borderWidth: 1,
+      <Text style={{ color: palette.muted, fontWeight: '600', fontSize: 13 }}>{label}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: palette.surface2, borderWidth: 0,
         borderRadius: 14, paddingHorizontal: 12, minHeight: 54 }}>
         <TextInput value={draft[field]} onChangeText={value => update(field, value)}
           accessibilityLabel={`${label}${suffix ? ` (${suffix})` : ''}`} keyboardType={numeric ? 'decimal-pad' : 'default'}
@@ -114,7 +114,7 @@ export default function FoodEntryScreen() {
           <Surface style={{ gap: 16 }}>
             {formField('Lebensmittel', 'name', '', 'z. B. Haferflocken')}
             {formField('Portionsgröße', 'portion', 'g', '100')}
-            <Text style={{ color: palette.text, fontSize: 15, fontWeight: '700' }}>Nährwerte je 100 g</Text>
+            <Text style={{ color: palette.text, fontSize: 15, fontWeight: '600' }}>Nährwerte je 100 g</Text>
             <View style={{ flexDirection: 'row', gap: 12 }}>
               {formField('Kalorien', 'kcal', 'kcal', '350')}
               {formField('Kohlenhydrate', 'carbs', 'g', '50')}
@@ -125,29 +125,24 @@ export default function FoodEntryScreen() {
             </View>
           </Surface>
           <View style={{ gap: 10 }}>
-            <Text style={{ color: palette.text, fontWeight: '700', fontSize: 16 }}>Mahlzeit auswählen</Text>
+            <Text style={{ color: palette.text, fontWeight: '600', fontSize: 16 }}>Mahlzeit auswählen</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {MEALS.map(m => <Pressable key={m.id} accessibilityRole="radio" accessibilityState={{ checked: meal === m.id }}
-                onPress={() => setMeal(m.id)} style={{ paddingVertical: 11, paddingHorizontal: 15, borderRadius: 13,
-                  borderWidth: 1, borderColor: meal === m.id ? palette.primary : palette.border,
-                  backgroundColor: meal === m.id ? palette.primarySoft : palette.surface }}>
-                <Text style={{ color: palette.text, fontSize: 13, fontWeight: '700' }}>{m.label}</Text>
-              </Pressable>)}
+              {MEALS.map(m => <Chip key={m.id} label={m.label} selected={meal === m.id} onPress={() => setMeal(m.id)} />)}
             </View>
           </View>
           <Surface style={{ gap: 13, backgroundColor: palette.surface2 }}>
-            <Text style={{ color: palette.muted, fontWeight: '700', fontSize: 12, letterSpacing: 1 }}>VORSCHAU DEINER PORTION</Text>
-            <Text style={{ color: palette.text, fontSize: 29, fontWeight: '800' }}>{preview ? Math.round(preview.kcal) : '—'} <Text style={{ color: palette.muted, fontSize: 14 }}>kcal</Text></Text>
+            <Text style={{ color: palette.muted, fontWeight: '600', fontSize: 12, letterSpacing: 1 }}>VORSCHAU DEINER PORTION</Text>
+            <Text style={{ color: palette.text, fontSize: 29, fontWeight: '400' }}>{preview ? Math.round(preview.kcal) : '—'} <Text style={{ color: palette.muted, fontSize: 14 }}>kcal</Text></Text>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               {([['Kohlenhydrate', preview?.carbsG, palette.carbs], ['Eiweiß', preview?.proteinG, palette.protein], ['Fett', preview?.fatG, palette.fat]] as const).map(([label, value, color]) =>
                 <View key={label} style={{ gap: 5 }}><Text style={{ color, fontSize: 12, fontWeight: '600' }}>{label}</Text>
-                  <Text style={{ color: palette.text, fontSize: 16, fontWeight: '800' }}>{value === undefined ? '—' : value} g</Text></View>)}
+                  <Text style={{ color: palette.text, fontSize: 16, fontWeight: '600' }}>{value === undefined ? '—' : value} g</Text></View>)}
             </View>
           </Surface>
           {profile?.exclusionsNote ? <Surface style={{ flexDirection: 'row', gap: 10, borderColor: palette.fat }}>
             <Ionicons name="alert-circle-outline" size={23} color={palette.fat} />
             <View style={{ flex: 1 }}>
-              <Text style={{ color: palette.text, fontWeight: '700' }}>Deinen Ernährungshinweis beachten</Text>
+              <Text style={{ color: palette.text, fontWeight: '600' }}>Deinen Ernährungshinweis beachten</Text>
               <Muted>{profile.exclusionsNote}</Muted>
               <Muted style={{ fontSize: 12 }}>Ein automatischer Zutaten- und Allergenabgleich ist in dieser Phase noch nicht verfügbar.</Muted>
             </View>
@@ -155,7 +150,7 @@ export default function FoodEntryScreen() {
           {error ? <Text accessibilityRole="alert" style={{ color: palette.danger, fontWeight: '600' }}>{error}</Text> : null}
           <Pressable accessibilityRole="button" disabled={saving} onPress={save}
             style={{ minHeight: 56, borderRadius: 999, backgroundColor: palette.primary, alignItems: 'center', justifyContent: 'center', opacity: saving ? 0.6 : 1 }}>
-            {saving ? <ActivityIndicator color={palette.onPrimary} /> : <Text style={{ color: palette.onPrimary, fontSize: 16, fontWeight: '800' }}>Bestätigen & hinzufügen</Text>}
+            {saving ? <ActivityIndicator color={palette.onPrimary} /> : <Text style={{ color: palette.onPrimary, fontSize: 16, fontWeight: '600' }}>Bestätigen & hinzufügen</Text>}
           </Pressable>
           <Text style={{ color: palette.subtle, textAlign: 'center', fontSize: 12 }}>Dein Eintrag wird nur lokal in SQLite gespeichert.</Text>
         </>}

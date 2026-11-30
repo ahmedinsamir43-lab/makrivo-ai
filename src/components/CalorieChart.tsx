@@ -51,7 +51,7 @@ export function CalorieChart({ labels, values, target, selected, onSelect }: {
     {active ? <View pointerEvents="none" style={{ position: 'absolute', top: Math.max(0, active.y - 38),
       left: Math.min(Math.max(0, active.x - 44), Math.max(0, width - 88)), width: 88, alignItems: 'center' }}>
       <View style={{ backgroundColor: palette.primary, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 }}>
-        <Text style={{ color: palette.onPrimary, fontSize: 11, fontWeight: '700' }}>{Math.round(active.value).toLocaleString('de-DE')} kcal</Text>
+        <Text style={{ color: palette.onPrimary, fontSize: 11, fontWeight: '600' }}>{Math.round(active.value).toLocaleString('de-DE')} kcal</Text>
       </View>
     </View> : null}
 

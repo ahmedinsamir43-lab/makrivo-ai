@@ -1,7 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
-import { SCHEMA_V1, SCHEMA_V2, SCHEMA_V3 } from './schema.ts';
+import { SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4 } from './schema.ts';
 
-const CURRENT_VERSION = 3;
+const CURRENT_VERSION = 4;
 
 /** Schema migration is transactional and does not overwrite existing diary snapshots. */
 export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
@@ -31,6 +31,7 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
         const broken = await tx.getAllAsync('PRAGMA foreign_key_check;');
         if (broken.length) throw new Error('Datenbank-Aktualisierung abgebrochen: Verweise auf Lebensmittel sind inkonsistent.');
       }
+      if (version < 4) await tx.execAsync(SCHEMA_V4);
       await tx.execAsync(`PRAGMA user_version = ${CURRENT_VERSION};`);
     });
   } finally {

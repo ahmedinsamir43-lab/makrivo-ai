@@ -99,7 +99,7 @@ export default function FoodSearchScreen() {
       <Heading size={30}>Lebensmittel suchen</Heading>
       <EntryDateNote date={date} />
       <Muted>Über 7.000 Grundlebensmittel aus dem Bundeslebensmittelschlüssel sind offline durchsuchbar. Markenprodukte findest du per Barcode oder bei Open Food Facts.</Muted>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, backgroundColor: palette.surface, borderRadius: 17, borderWidth: 1, borderColor: palette.border }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, backgroundColor: palette.surface, borderRadius: 17, borderWidth: 0 }}>
         <Ionicons name="search-outline" size={22} color={palette.muted} />
         <TextInput accessibilityLabel="Lebensmittel suchen" placeholder="Lebensmittelname eingeben" placeholderTextColor={palette.subtle}
           autoCorrect={false} value={query} onChangeText={setQuery} style={{ flex: 1, paddingVertical: 17, fontSize: 16, color: palette.text }} />
@@ -110,16 +110,16 @@ export default function FoodSearchScreen() {
       <Pressable accessibilityRole="button" disabled={onlineLoading} onPress={() => { void searchOnline(); }}
         style={{ minHeight: 51, borderRadius: 15, borderWidth: 1, borderColor: palette.primary, justifyContent: 'center', alignItems: 'center', flexDirection: 'row', gap: 9 }}>
         {onlineLoading ? <ActivityIndicator color={palette.primary} /> : <Ionicons name="globe-outline" size={19} color={palette.primary} />}
-        <Text style={{ color: palette.primary, fontWeight: '800' }}>Bei Open Food Facts suchen</Text>
+        <Text style={{ color: palette.primary, fontWeight: '600' }}>Bei Open Food Facts suchen</Text>
       </Pressable>
       {onlineNotice ? <Text style={{ color: palette.muted, fontSize: 13 }}>{onlineNotice}</Text> : null}
       {onlineFoods.length ? <View style={{ gap: 10 }}>
         <Heading size={18}>Online-Produkte</Heading>
         {onlineFoods.map(hit => <Pressable key={hit.barcode} accessibilityRole="button"
           onPress={() => router.push({ pathname: '/barcode-scanner', params: { meal, date, barcode: hit.barcode } })}
-          style={{ borderRadius: 17, padding: 15, backgroundColor: palette.surface, borderColor: palette.border, borderWidth: 1, flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+          style={{ borderRadius: 17, padding: 15, backgroundColor: palette.surface, borderWidth: 0, flexDirection: 'row', gap: 10, alignItems: 'center' }}>
           <Ionicons name="barcode-outline" size={22} color={palette.primary} />
-          <View style={{ flex: 1, gap: 4 }}><Text style={{ color: palette.text, fontWeight: '700' }}>{hit.name}</Text>
+          <View style={{ flex: 1, gap: 4 }}><Text style={{ color: palette.text, fontWeight: '600' }}>{hit.name}</Text>
             <Muted style={{ fontSize: 12 }}>{hit.brand ? `${hit.brand} · ` : ''}{hit.barcode}</Muted></View>
           <Ionicons name="chevron-forward" size={16} color={palette.muted} />
         </Pressable>)}
@@ -129,10 +129,10 @@ export default function FoodSearchScreen() {
       {error ? <Text style={{ color: palette.danger }}>{error}</Text> : null}
       {loading ? <Muted>Suche läuft …</Muted> : foods.length === 0 ? <Surface style={{ gap: 10, alignItems: 'center', paddingVertical: 28 }}>
         <Ionicons name="nutrition-outline" color={palette.subtle} size={32} />
-        <Text style={{ color: palette.text, fontWeight: '700' }}>Noch keine Lebensmittel gefunden</Text>
+        <Text style={{ color: palette.text, fontWeight: '600' }}>Noch keine Lebensmittel gefunden</Text>
         <Muted style={{ textAlign: 'center' }}>{query.trim().length >= 2 ? 'Unten findest du passende Grundlebensmittel.' : 'Gib einen Namen ein, z. B. „Apfel“ oder „Haferflocken“.'}</Muted>
       </Surface> : [...foods].sort((a, b) => Number(favorites.has(b.id)) - Number(favorites.has(a.id))).map(food => <View key={food.id}
-        style={{ backgroundColor: palette.surface, borderColor: palette.border, borderWidth: 1, borderRadius: 19,
+        style={{ backgroundColor: palette.surface, borderWidth: 0, borderRadius: 19,
           flexDirection: 'row', gap: 8, alignItems: 'center', paddingRight: 10 }}>
         <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/food-entry', params: { meal, date, foodId: food.id } })}
           style={({ pressed }) => ({ flex: 1, padding: 16, flexDirection: 'row', gap: 14, alignItems: 'center',
@@ -141,7 +141,7 @@ export default function FoodSearchScreen() {
           <Ionicons name="leaf-outline" size={21} color={palette.carbs} />
         </View>
         <View style={{ flex: 1, gap: 5 }}>
-          <Text numberOfLines={1} style={{ color: palette.text, fontWeight: '700' }}>{food.name}</Text>
+          <Text numberOfLines={1} style={{ color: palette.text, fontWeight: '600' }}>{food.name}</Text>
           <Text style={{ color: palette.muted, fontSize: 12 }}>{Math.round(food.nutritionPer100g.kcal)} kcal / 100 g{food.brand ? ` · ${food.brand}` : ''}</Text>
         </View>
         <Ionicons name="chevron-forward" size={18} color={palette.subtle} />

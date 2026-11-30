@@ -22,7 +22,7 @@ export function Surface({ children, style }: { children: React.ReactNode; style?
 
 export function Heading({ children, size = 26 }: { children: React.ReactNode; size?: number }) {
   const { palette } = useAppTheme();
-  return <Text style={{ color: palette.text, fontSize: size, fontWeight: '500', letterSpacing: -0.6 }}>{children}</Text>;
+  return <Text style={{ color: palette.text, fontSize: size, fontWeight: '400', letterSpacing: -0.6 }}>{children}</Text>;
 }
 
 export function Muted({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) {
@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   surface: { borderRadius: 22, borderWidth: 1, padding: 18 },
   button: { minHeight: 54, borderRadius: 999, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10 },
-  buttonText: { fontSize: 16, fontWeight: '700' },
+  buttonText: { fontSize: 16, fontWeight: '600' },
   weekStrip: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   weekDay: { width: 40, height: 52, borderRadius: 999, alignItems: 'center', justifyContent: 'center', gap: 1 },
   macroTile: { flex: 1, minWidth: 0, borderRadius: 20, padding: 13 },
@@ -142,5 +142,15 @@ export function RoundButton({ icon, label, onPress, disabled = false }: {
     style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 999, backgroundColor: palette.surface, alignItems: 'center', justifyContent: 'center',
       opacity: disabled ? 0.3 : pressed ? 0.7 : 1 })}>
     <Ionicons name={icon} size={20} color={palette.text} />
+  </Pressable>;
+}
+
+/** Auswahl-Pille wie in Design 1: ausgewählt = Cyan gefüllt, sonst dunkle Kachel. */
+export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  const { palette } = useAppTheme();
+  return <Pressable accessibilityRole="radio" accessibilityState={{ checked: selected }} onPress={onPress}
+    style={({ pressed }) => ({ paddingVertical: 10, paddingHorizontal: 16, borderRadius: 999, opacity: pressed ? 0.8 : 1,
+      backgroundColor: selected ? palette.primary : palette.surface })}>
+    <Text style={{ color: selected ? palette.onPrimary : palette.muted, fontSize: 13, fontWeight: '600' }}>{label}</Text>
   </Pressable>;
 }

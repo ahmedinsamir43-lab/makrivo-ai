@@ -114,3 +114,14 @@ INSERT INTO foods_v3 (id, barcode, name, brand, kcal_100g, carbs_100g, protein_1
 DROP TABLE foods;
 ALTER TABLE foods_v3 RENAME TO foods;
 `;
+
+/**
+ * Version 4: präziseres Ziel (Rekomposition/Muskelaufbau) und Trainingsangaben.
+ * Nur neue, optionale Spalten – kein Tabellenneubau nötig, bestehende Profile behalten 'standard'.
+ */
+export const SCHEMA_V4 = `
+ALTER TABLE profiles ADD COLUMN focus TEXT NOT NULL DEFAULT 'standard' CHECK (focus IN ('standard','recomp','muscle'));
+ALTER TABLE profiles ADD COLUMN body_fat_pct REAL CHECK (body_fat_pct IS NULL OR (body_fat_pct >= 3 AND body_fat_pct <= 60));
+ALTER TABLE profiles ADD COLUMN training_experience TEXT CHECK (training_experience IS NULL OR training_experience IN ('none','beginner','intermediate','advanced'));
+ALTER TABLE profiles ADD COLUMN strength_days INTEGER CHECK (strength_days IS NULL OR (strength_days >= 0 AND strength_days <= 7));
+`;

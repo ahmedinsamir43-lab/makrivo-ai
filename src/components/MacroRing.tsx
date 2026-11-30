@@ -39,9 +39,9 @@ export function MacroRing({ label, current, target, color, size = 91 }: {
           strokeWidth={stroke} fill="none" strokeLinecap="round"
           strokeDasharray={`${circumference} ${circumference}`} strokeDashoffset={dashOffset} />
       </Svg>
-      <Text style={{ color: status.over ? palette.danger : palette.text, fontSize: 18, fontWeight: '800' }}>{valueLabel}</Text>
+      <Text style={{ color: status.over ? palette.danger : palette.text, fontSize: 18, fontWeight: '600' }}>{valueLabel}</Text>
     </View>
     <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: palette.muted, fontSize: 11, fontWeight: '600', textAlign: 'center' }}>{label}</Text>
-    <Text style={{ color: palette.text, fontSize: 12, fontWeight: '700' }}>{currentLabel} / {target ?? '—'} g</Text>
+    <Text style={{ color: palette.text, fontSize: 12, fontWeight: '600' }}>{currentLabel} / {target ?? '—'} g</Text>
   </View>;
 }
