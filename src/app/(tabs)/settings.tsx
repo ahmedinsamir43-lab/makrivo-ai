@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ScrollView, Text, View, Pressable } from 'react-native';
+import { Linking, ScrollView, Text, View, Pressable } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,6 +8,11 @@ import { BrandMark } from '../../components/BrandMark';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { getPlan, getProfile } from '../../db/repositories';
 import type { Profile, NutritionPlan } from '../../domain/types';
+
+const SOURCES = [
+  { title: 'Bundeslebensmittelschlüssel (BLS) 4.0', text: 'Herausgeber: Max Rubner-Institut, Karlsruhe (2025). Lizenz CC BY 4.0. In der App als Auszug (Energie, Makronährstoffe, Ballaststoffe, Zucker, Salz) mit gerundeten Werten.', url: 'https://www.blsdb.de' },
+  { title: 'Open Food Facts', text: 'Produktdaten zu Barcodes. Lizenz Open Database License (ODbL).', url: 'https://world.openfoodfacts.org' },
+] as const;
 
 export default function SettingsScreen() {
   const router = useRouter(); const db = useSQLiteContext();
@@ -58,6 +63,17 @@ export default function SettingsScreen() {
           <Text style={{ color: palette.text, fontSize: 15, fontWeight: '700' }}>Lokal auf deinem Smartphone</Text>
           <Muted>Profil und Ernährungsplan werden in SQLite gespeichert. Es ist kein Cloud-Konto erforderlich.</Muted>
         </View>
+      </Surface>
+      <Heading size={20}>Datenquellen</Heading>
+      <Surface style={{ gap: 16 }}>
+        {SOURCES.map(source => <View key={source.title} style={{ gap: 4 }}>
+          <Text style={{ color: palette.text, fontSize: 15, fontWeight: '600' }}>{source.title}</Text>
+          <Muted style={{ fontSize: 13, lineHeight: 19 }}>{source.text}</Muted>
+          <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL(source.url); }} hitSlop={6}>
+            <Text style={{ color: palette.primary, fontSize: 13, fontWeight: '600' }}>{source.url.replace('https://', '')}</Text>
+          </Pressable>
+        </View>)}
+        <Muted style={{ fontSize: 12, lineHeight: 17 }}>Nährwerte sind Durchschnittswerte. Bitte Verpackungsangaben und mögliche Allergene selbst prüfen.</Muted>
       </Surface>
     </ScrollView>
   </Screen>;

@@ -88,3 +88,29 @@ CREATE TABLE IF NOT EXISTS weight_logs (
 );
 CREATE INDEX IF NOT EXISTS idx_weight_logs_date ON weight_logs(local_date DESC);
 `;
+
+/**
+ * Version 3: Lebensmittel aus dem Bundeslebensmittelschlüssel (source = 'bls').
+ * SQLite kann CHECK-Bedingungen nicht ändern, daher Neuaufbau nach der offiziellen 12-Schritte-Methode.
+ * Muss mit PRAGMA foreign_keys = OFF laufen, sonst würde DROP TABLE Favoriten löschen und Tagebuch-Verweise leeren.
+ */
+export const SCHEMA_V3 = `
+CREATE TABLE foods_v3 (
+  id TEXT PRIMARY KEY,
+  barcode TEXT UNIQUE,
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  brand TEXT,
+  kcal_100g REAL NOT NULL CHECK (kcal_100g >= 0),
+  carbs_100g REAL NOT NULL CHECK (carbs_100g >= 0),
+  protein_100g REAL NOT NULL CHECK (protein_100g >= 0),
+  fat_100g REAL NOT NULL CHECK (fat_100g >= 0),
+  ingredients_text TEXT,
+  allergens_tags TEXT,
+  source TEXT NOT NULL CHECK (source IN ('off','manual','vision','bls')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+INSERT INTO foods_v3 (id, barcode, name, brand, kcal_100g, carbs_100g, protein_100g, fat_100g, ingredients_text, allergens_tags, source, updated_at)
+  SELECT id, barcode, name, brand, kcal_100g, carbs_100g, protein_100g, fat_100g, ingredients_text, allergens_tags, source, updated_at FROM foods;
+DROP TABLE foods;
+ALTER TABLE foods_v3 RENAME TO foods;
+`;

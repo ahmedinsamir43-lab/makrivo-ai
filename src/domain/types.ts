@@ -4,7 +4,7 @@ export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'very_active' |
 export type GoalPace = 'gentle' | 'steady' | 'aggressive';
 export type DietStyle = 'balanced' | 'high_protein' | 'low_carb' | 'keto' | 'vegetarian' | 'vegan';
 export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snacks';
-export type FoodSource = 'off' | 'manual' | 'vision';
+export type FoodSource = 'off' | 'manual' | 'vision' | 'bls';
 
 export interface Profile {
   id: 1;

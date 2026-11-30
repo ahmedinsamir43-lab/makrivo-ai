@@ -1,6 +1,6 @@
 # MAKRIVO AI – KI-Ernährungstracker für Android
 
-**Version 0.6.0 / Phase 6 – Quellcode, noch keine fertige APK.** Expo SDK 58, React Native, TypeScript, Expo Router, SQLite, Open Food Facts, Cloudflare Worker + Claude Vision. Dark-first mit Anthrazit `#090B10`, Karten `#151922` und Akzentblau `#2563EB`.
+**Version 0.6.0 / Phase 6 – Quellcode, noch keine fertige APK.** Expo SDK 58, React Native, TypeScript, Expo Router, SQLite, Bundeslebensmittelschlüssel (BLS 4.0), Open Food Facts, Cloudflare Worker + Claude Vision. Dark-first mit tiefem Schwarz `#050505`, Kacheln `#161618`, Cyan `#8EF0F0` und Lime `#C9E36A` (Vorlage: `docs/design-reference/`).
 
 ## Aktueller Funktionsumfang
 
@@ -84,6 +84,14 @@ eas build --platform android --profile preview
 ```
 
 Das EAS-Profil `preview` erzeugt ein APK. Beim EAS-Build muss `EXPO_PUBLIC_VISION_PROXY_URL` als **öffentliche** Build-Umgebungsvariable konfiguriert werden. Echte Secrets verbleiben ausschließlich auf dem Server. Das Projekt verwendet `expo-image-picker` für Kamera/Galerie und `expo-image-manipulator` für Kompression vor dem Upload. Vor einem echten Build `npx expo install --fix` nur nach Prüfung der gemeldeten Paketinkompatibilitäten verwenden.
+
+## Lebensmitteldatenbank (BLS 4.0)
+
+Grundlebensmittel kommen offline aus dem **Bundeslebensmittelschlüssel 4.0** des Max Rubner-Instituts (7.090 Lebensmittel mit deutschen Namen, Werte je 100 g). Lizenz: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), Namensnennung in der App unter *Profil → Datenquellen* und in der Suche. Zitation: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0. DOI 10.25826/Data20251217-134202-0.
+
+- `src/data/bls.json` ist generiert (Auszug: kcal, Eiweiß, Kohlenhydrate, Fett, Ballaststoffe, Zucker, Salz; gerundet). Nicht von Hand bearbeiten.
+- Neu erzeugen: ZIP von https://www.blsdb.de/download laden, entpacken, dann `node scripts/build-bls.mjs <Pfad>/BLS_4_0_Daten_2025_DE.xlsx`.
+- Ein ausgewähltes BLS-Lebensmittel wird als `source = 'bls'` (ID `bls_<Code>`) in die lokale `foods`-Tabelle übernommen; dafür baut Schema-Version 3 die Tabelle einmalig neu auf (Favoriten und Tagebuch bleiben erhalten).
 
 ## Tests und Einschränkungen
 
