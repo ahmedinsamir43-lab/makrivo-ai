@@ -297,3 +297,22 @@ export async function setFavorite(db: SQLiteDatabase, foodId: string, favorite: 
     await db.runAsync('DELETE FROM favorites WHERE food_id = ?', foodId);
   }
 }
+
+/** Einfache Schlüssel/Wert-Einstellungen (z. B. Datum der letzten Zielanpassung). */
+export async function getSetting(db: SQLiteDatabase, key: string): Promise<string | null> {
+  const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM app_settings WHERE key = ?', key);
+  return row?.value ?? null;
+}
+export async function setSetting(db: Pick<SQLiteDatabase, 'runAsync'>, key: string, value: string): Promise<void> {
+  await db.runAsync(`INSERT INTO app_settings (key, value) VALUES (?, ?)
+    ON CONFLICT(key) DO UPDATE SET value=excluded.value`, key, value);
+}
+
+export const ADAPTIVE_APPLIED_KEY = 'adaptive_applied_at';
+/** Neuen Plan und Anpassungsdatum gemeinsam speichern (alles oder nichts). */
+export async function applyAdaptivePlan(db: SQLiteDatabase, plan: NutritionPlan, localDate: string): Promise<void> {
+  await db.withExclusiveTransactionAsync(async tx => {
+    await savePlan(tx, plan);
+    await setSetting(tx, ADAPTIVE_APPLIED_KEY, localDate);
+  });
+}

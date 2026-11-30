@@ -6,6 +6,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 import { Screen, Surface, Muted, Heading, TAB_BAR_SPACE } from '../../components/UI';
 import { CalorieChart } from '../../components/CalorieChart';
+import { AdaptiveTargetCard } from '../../components/AdaptiveTargetCard';
 import { getPlan, getProfile, listEntriesBetween, listWeightLogs, saveWeightLog, deleteWeightLog, type WeightLog } from '../../db/repositories';
 import { changeDay, dailyHistory, periodBars, rollingKeys, summarizeHistory, type DailyNutrition } from '../../domain/history';
 import { localDateKey } from '../../domain/nutrition';
@@ -172,6 +173,7 @@ export default function InsightsScreen() {
           <StatTile label="Im Ziel ±10 %" value={summary.matchedGoalDays === null ? '—' : String(summary.matchedGoalDays)} unit="Tage" icon="pulse" color={palette.accent} />
         </View>
         <Muted style={{ fontSize: 12 }}>Durchschnitte nur über Tage mit Einträgen. Verglichen wird mit deinem aktuellen Kalorienziel.</Muted>
+        {plan && profile ? <AdaptiveTargetCard plan={plan} profile={profile} onApplied={() => setRefresh(n => n + 1)} /> : null}
       </>}
       <Surface style={{ gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
