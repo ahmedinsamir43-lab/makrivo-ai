@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { calculateNutritionPlan, validateProfile, macroPercentages } from '../src/domain/plan.ts';
+const base = { id: 1, firstName: 'Alex', age: 30, biologicalSex: 'male', heightCm: 180, currentWeightKg: 80, goal: 'maintain', targetWeightKg: null, activityLevel: 'moderate', pace: null, dietStyle: 'balanced', exclusionsNote: null };
+const plan = overrides => calculateNutritionPlan({ ...base, ...overrides });
+test('Mifflin-St Jeor Männer und TDEE moderate', () => { const a = plan({}); assert.equal(a.bmr, 1780); assert.equal(a.tdee, 2759); assert.equal(a.dailyTargetKcal, 2759); });
+test('Mifflin-St Jeor Frauen', () => { const a=plan({ biologicalSex: 'female' }); assert.equal(a.bmr, 1614); assert.equal(a.tdee, 2502); });
+test('Aktivitätsfaktoren alle korrekt', () => { for (const [key, factor] of Object.entries({ sedentary:1.2,light:1.375,moderate:1.55,very_active:1.725,athlete:1.9 })) assert.equal(plan({activityLevel:key}).tdee, Math.round(1780 * factor)); });
+test('Abnehmen sanft / stetig / aggressiv', () => { for (const [pace, adjustment] of Object.entries({ gentle:-300, steady:-500, aggressive:-750 })) assert.equal(plan({ goal:'lose', targetWeightKg:70, pace }).dailyTargetKcal, Math.round(2759 + adjustment)); });
+test('Zunehmen sanft / stetig / aggressiv', () => { for (const [pace, adjustment] of Object.entries({ gentle:200, steady:300, aggressive:500 })) assert.equal(plan({ goal:'gain', targetWeightKg:85, pace }).dailyTargetKcal, Math.round(2759 + adjustment)); });
+test('Untergrenze: nicht unter BMR und 1500 Männer bzw 1200 Frauen', () => { const m = plan({ activityLevel:'sedentary', goal:'lose', targetWeightKg:70, pace:'aggressive' }); assert.equal(m.dailyTargetKcal, m.bmr); assert.match(m.warning, /Sicherheitsuntergrenze/); const f=plan({ biologicalSex:'female', currentWeightKg:45, heightCm:150, age:75, activityLevel:'sedentary', goal:'lose', targetWeightKg:35, pace:'aggressive' }); assert.equal(f.dailyTargetKcal, 1200); assert.match(f.warning, /Sicherheitsuntergrenze/); });
+test('Standard-Makros 1.6g/kg, 30% Fett, Rest KH', () => { const a=plan({}); assert.equal(a.proteinG, 128); assert.equal(a.fatG, Math.round(2759*.3/9)); assert.equal(a.carbsG, Math.round((2759-a.proteinG*4-a.fatG*9)/4)); });
+test('Alle sechs Ernährungsstile realistisch', () => { const rates={balanced:1.6,high_protein:2.2,low_carb:1.8,keto:1.6,vegetarian:1.8,vegan:2}; for (const [dietStyle, rate] of Object.entries(rates)) { const a=plan({ dietStyle }); assert.equal(a.proteinG, Math.round(80*rate)); assert.ok(Math.abs(a.carbsG*4+a.proteinG*4+a.fatG*9-a.dailyTargetKcal)<=6); } });
+test('Low carb 20%, Keto maximal 30g', () => { const low=plan({dietStyle:'low_carb'}); assert.equal(low.carbsG,Math.round(low.dailyTargetKcal*.2/4)); assert.equal(plan({dietStyle:'keto'}).carbsG,30); });
+test('BMI über 30: Zielgewicht als Eiweißreferenz', () => { const a=plan({currentWeightKg:120,heightCm:175,goal:'lose',targetWeightKg:85,pace:'gentle',dietStyle:'high_protein'}); assert.equal(a.proteinG,187); });
+test('Hohe Eiweißmenge wird innerhalb Budget gedeckelt', () => { const a=plan({currentWeightKg:400,heightCm:250,goal:'maintain',dietStyle:'high_protein',activityLevel:'sedentary'}); assert.ok(a.proteinG<=880); assert.ok(a.carbsG>=0&&a.fatG>=0); assert.ok(Math.abs(a.carbsG*4+a.proteinG*4+a.fatG*9-a.dailyTargetKcal)<=6); });
+test('Dauerberechnung und Null wenn kein Defizit', () => { const a=plan({goal:'lose',targetWeightKg:75,pace:'steady'}); assert.equal(a.estimatedWeeks,11); assert.equal(plan({}).estimatedWeeks,null); });
+test('Validierung Zielrichtung, 18+ und Notiz', () => { assert.match(validateProfile({...base,age:17}),/18/); assert.match(validateProfile({...base,goal:'gain',targetWeightKg:70,pace:'steady'}),/über/); assert.equal(validateProfile(base),null); });
+test('Prozente energiebezogen und valide', () => { const a=plan({}); const x=macroPercentages(a); assert.ok(Math.abs(x.carbs+x.protein+x.fat-100)<=1); });
+
+test('Keine falsche Zielzeit bei durch Mindestgrenze aufgehobenem Defizit', () => { const a=plan({ biologicalSex:'female', age:90, currentWeightKg:35, heightCm:150, activityLevel:'sedentary', goal:'lose', targetWeightKg:30, pace:'aggressive' }); assert.equal(a.estimatedWeeks,null); });

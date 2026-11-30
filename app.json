@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "Makrivo AI – Ernährungstracker",
+    "slug": "makrivo-ai",
+    "scheme": "makrivoai",
+    "version": "0.6.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
+    "backgroundColor": "#0A0C12",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.makrivo.aitracker",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0A0C12"
+      },
+      "permissions": [
+        "CAMERA"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Makrivo AI benötigt Kamerazugriff zum Scannen von Barcodes und Fotografieren von Mahlzeiten.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Makrivo AI benötigt Kamerazugriff zum Fotografieren von Mahlzeiten.",
+          "photosPermission": "Makrivo AI benötigt Fotozugriff, wenn du ein Bild auswählen möchtest.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
