@@ -7,6 +7,8 @@ export interface Env {
   ANTHROPIC_MODEL?: string;
 }
 
+export const DEFAULT_MODEL = 'claude-opus-5-5';
+
 export const VISION_JSON_SCHEMA = {
   type: 'object', additionalProperties: false, required: ['items'], properties: {
     items: { type: 'array', items: {
@@ -61,22 +63,28 @@ export async function handleRequest(request: Request, env: Env, apiFetch: typeof
     try {
       result = await apiFetch('https://api.anthropic.com/v1/messages', {
         method: 'POST', signal: controller.signal,
-        headers: { 'Content-Type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+        headers: { 'Content-Type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01',
+          'anthropic-beta': 'server-side-fallback-2026-07-01' },
         body: JSON.stringify({
-          model: env.ANTHROPIC_MODEL || 'claude-sonnet-4-5-20250929', max_tokens: 1500,
+          model: env.ANTHROPIC_MODEL || DEFAULT_MODEL,
+          // Das Nachdenken zählt bei Opus 5.5 zu max_tokens, daher großzügig; niedriger Aufwand hält Antwortzeit und Kosten klein.
+          max_tokens: 16000,
+          // Lehnt das Modell ab, übernimmt serverseitig automatisch ein Ersatzmodell.
+          fallbacks: 'default',
           system: 'Analysiere sichtbare Lebensmittel und geschätzte verzehrfertige Portionsmengen. Antworte auf Deutsch. Schätze Nährwerte für die geschätzte Portion (NICHT pro 100 g). Wende keine medizinischen Diagnosen an. Unsicherheit ist normal: nutze niedrige konfidenz wenn Menge, Öl, Zutaten oder Speise unklar sind. Keine erfundenen identifizierten Lebensmittel: falls nichts erkennbar, items leeres Array. Maximum 12 items.',
           messages: [{ role: 'user', content: [
             { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: encoded } },
             { type: 'text', text: 'Liste die sichtbaren Lebensmittel getrennt auf. Antworte nur im verlangten JSON-Format. kcal/Kohlenhydrate/Eiweiß/Fett beziehen sich jeweils auf geschaetzteMenge_g.' },
           ] }],
-          output_config: { format: { type: 'json_schema', schema: VISION_JSON_SCHEMA } },
+          output_config: { effort: 'low', format: { type: 'json_schema', schema: VISION_JSON_SCHEMA } },
         }),
       });
     } finally { clearTimeout(timeout); }
     if (!result.ok) return json({ error: result.status === 429 ? 'Provider rate limited' : 'Upstream unavailable' }, result.status === 429 ? 429 : 502);
     const answer = await result.json() as { content?: Array<{ type?: string; text?: string }>; stop_reason?: string };
     if (answer.stop_reason !== 'end_turn') return json({ error: 'Incomplete analysis' }, 502);
-    const text = answer.content?.find(x => x.type === 'text')?.text;
+    // Nach einem Modellwechsel zählt der letzte Textblock (die Antwort des Ersatzmodells).
+    const text = answer.content?.filter(x => x.type === 'text').pop()?.text;
     if (!text) return json({ error: 'Empty AI answer' }, 502);
     return json(parseVisionResult(JSON.parse(text)), 200);
   } catch { return json({ error: 'AI analysis failed' }, 502); }

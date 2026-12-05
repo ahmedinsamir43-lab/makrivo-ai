@@ -30,7 +30,10 @@ test('strict upstream payload and validated result',async()=>{
   };
   const r=await handleRequest(request(),env,provider);
   assert.equal(r.status,200);assert.deepEqual(await r.json(),sample);
-  assert.equal(headers['x-api-key'],'secret'); assert.deepEqual(sent.output_config.format.schema,VISION_JSON_SCHEMA);
+  assert.equal(headers['x-api-key'],'secret');
+  assert.equal(sent.model,'claude-opus-5-5'); assert.equal(sent.output_config.effort,'low'); assert.ok(sent.max_tokens>=16000);
+  assert.equal(sent.fallbacks,'default'); assert.equal(headers['anthropic-beta'],'server-side-fallback-2026-07-01');
+  assert.equal(sent.thinking,undefined); assert.equal(sent.tool_choice,undefined); assert.deepEqual(sent.output_config.format.schema,VISION_JSON_SCHEMA);
   assert.equal(sent.messages[0].content[0].source.media_type,'image/jpeg');
   assert.match(r.headers.get('Cache-Control'),/no-store/);
 });

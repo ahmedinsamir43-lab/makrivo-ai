@@ -53,7 +53,7 @@ npx wrangler deploy
 EXPO_PUBLIC_VISION_PROXY_URL=https://makrivo-vision-proxy.<dein-subdomain>.workers.dev
 ```
 
-5. **Der Claude-Modellname ist konfigurierbar** (`ANTHROPIC_MODEL`, Worker-Secret) und verwendet sonst `claude-sonnet-4-5-20250929`. Wenn Anthropic dieses Modell nicht mehr für deinen Schlüssel anbietet, musst du einen zugelassenen Modellnamen konfigurieren. Die Cloudflare Worker-Konfiguration liegt in `backend/wrangler.jsonc`.
+5. **Der Claude-Modellname ist konfigurierbar** (`ANTHROPIC_MODEL`, Worker-Secret) und verwendet sonst `claude-opus-5-5` (mit automatischem Ersatzmodell, falls eine Anfrage abgelehnt wird). Wenn Anthropic dieses Modell nicht mehr für deinen Schlüssel anbietet, musst du einen zugelassenen Modellnamen konfigurieren. Die Cloudflare Worker-Konfiguration liegt in `backend/wrangler.jsonc`.
 6. Über „+“ → „Foto aufnehmen“ → Kamera/Galerie → privaten Proxy-Zugangscode eingeben → „Mit KI analysieren“ startet die Übertragung. Ergebnisse erscheinen nur als bearbeitbarer Vorschlag.
 
 **Sicherheit:** Die App sendet über HTTPS und kennt den eigentlichen Anthropic-Schlüssel niemals. Der separat eingegebene Test-Zugangscode ist für private Tests vorgesehen, nicht für eine App mit vielen Nutzern. Vor öffentlicher Vermarktung fehlen insbesondere Benutzer-Authentifizierung, serverseitiges Rate-Limiting, Nutzungslimits/Kostenkontrolle, Datenschutz-/Löschkonzept und Penetrationstests. Ein geteilter Test-Token ist ohne diese Maßnahmen nicht ausreichend sicher. Bilder werden für die Analyse extern verarbeitet und können bei den jeweiligen Dienstanbietern gemäß Vertrag behandelt werden.
@@ -92,6 +92,17 @@ Grundlebensmittel kommen offline aus dem **Bundeslebensmittelschlüssel 4.0** de
 - `src/data/bls.json` ist generiert (Auszug: kcal, Eiweiß, Kohlenhydrate, Fett, Ballaststoffe, Zucker, Salz; gerundet). Nicht von Hand bearbeiten.
 - Neu erzeugen: ZIP von https://www.blsdb.de/download laden, entpacken, dann `node scripts/build-bls.mjs <Pfad>/BLS_4_0_Daten_2025_DE.xlsx`.
 - Ein ausgewähltes BLS-Lebensmittel wird als `source = 'bls'` (ID `bls_<Code>`) in die lokale `foods`-Tabelle übernommen; dafür baut Schema-Version 3 die Tabelle einmalig neu auf (Favoriten und Tagebuch bleiben erhalten).
+
+## Automatische Updates (EAS Update)
+
+APKs aus dem Profil `preview` holen sich beim Start neue App-Stände aus dem Kanal `preview`. Das Update wird im Hintergrund geladen und gilt ab dem nächsten Start.
+
+```bash
+npm run update:preview -- --message "Kurze Beschreibung"
+```
+
+- Per Update verteilbar: JavaScript/TypeScript, Design, Texte, Berechnungen, Bilder.
+- Neue APK nötig: neue oder aktualisierte native Pakete, Expo-SDK-Wechsel, Berechtigungen, App-Symbol/Name, Änderungen an nativen Einträgen in `app.json`. Dann zuerst `version` in `app.json` erhöhen (Laufzeitversion = App-Version), sonst bekommen alte APKs unpassende Updates.
 
 ## Tests und Einschränkungen
 
