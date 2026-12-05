@@ -93,6 +93,17 @@ Grundlebensmittel kommen offline aus dem **Bundeslebensmittelschlüssel 4.0** de
 - Neu erzeugen: ZIP von https://www.blsdb.de/download laden, entpacken, dann `node scripts/build-bls.mjs <Pfad>/BLS_4_0_Daten_2025_DE.xlsx`.
 - Ein ausgewähltes BLS-Lebensmittel wird als `source = 'bls'` (ID `bls_<Code>`) in die lokale `foods`-Tabelle übernommen; dafür baut Schema-Version 3 die Tabelle einmalig neu auf (Favoriten und Tagebuch bleiben erhalten).
 
+## Automatische Updates (EAS Update)
+
+APKs aus dem Profil `preview` holen sich beim Start neue App-Stände aus dem Kanal `preview`. Das Update wird im Hintergrund geladen und gilt ab dem nächsten Start.
+
+```bash
+npm run update:preview -- --message "Kurze Beschreibung"
+```
+
+- Per Update verteilbar: JavaScript/TypeScript, Design, Texte, Berechnungen, Bilder.
+- Neue APK nötig: neue oder aktualisierte native Pakete, Expo-SDK-Wechsel, Berechtigungen, App-Symbol/Name, Änderungen an nativen Einträgen in `app.json`. Dann zuerst `version` in `app.json` erhöhen (Laufzeitversion = App-Version), sonst bekommen alte APKs unpassende Updates.
+
 ## Tests und Einschränkungen
 
 - **104/104 Node-Unit-Tests:** BMR/TDEE/Makros, Tagebuch, Barcode-/OFF-Fehlerfälle, Offline-Sync, Empfehlungen, strikte KI-JSON-Validierung, Mengen- und Makroänderungen, HTTP-Proxy-Sicherheit/Fehler, Verifikation vor Transaktionsspeicherung.
