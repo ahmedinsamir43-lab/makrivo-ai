@@ -53,7 +53,7 @@ npx wrangler deploy
 EXPO_PUBLIC_VISION_PROXY_URL=https://makrivo-vision-proxy.<dein-subdomain>.workers.dev
 ```
 
-5. **Der Claude-Modellname ist konfigurierbar** (`ANTHROPIC_MODEL`, Worker-Secret) und verwendet sonst `claude-sonnet-4-5-20250929`. Wenn Anthropic dieses Modell nicht mehr für deinen Schlüssel anbietet, musst du einen zugelassenen Modellnamen konfigurieren. Die Cloudflare Worker-Konfiguration liegt in `backend/wrangler.jsonc`.
+5. **Der Claude-Modellname ist konfigurierbar** (`ANTHROPIC_MODEL`, Worker-Secret) und verwendet sonst `claude-opus-5-5` (mit automatischem Ersatzmodell, falls eine Anfrage abgelehnt wird). Wenn Anthropic dieses Modell nicht mehr für deinen Schlüssel anbietet, musst du einen zugelassenen Modellnamen konfigurieren. Die Cloudflare Worker-Konfiguration liegt in `backend/wrangler.jsonc`.
 6. Über „+“ → „Foto aufnehmen“ → Kamera/Galerie → privaten Proxy-Zugangscode eingeben → „Mit KI analysieren“ startet die Übertragung. Ergebnisse erscheinen nur als bearbeitbarer Vorschlag.
 
 **Sicherheit:** Die App sendet über HTTPS und kennt den eigentlichen Anthropic-Schlüssel niemals. Der separat eingegebene Test-Zugangscode ist für private Tests vorgesehen, nicht für eine App mit vielen Nutzern. Vor öffentlicher Vermarktung fehlen insbesondere Benutzer-Authentifizierung, serverseitiges Rate-Limiting, Nutzungslimits/Kostenkontrolle, Datenschutz-/Löschkonzept und Penetrationstests. Ein geteilter Test-Token ist ohne diese Maßnahmen nicht ausreichend sicher. Bilder werden für die Analyse extern verarbeitet und können bei den jeweiligen Dienstanbietern gemäß Vertrag behandelt werden.
